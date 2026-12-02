@@ -1,0 +1,30 @@
+id = "example"
+entry = "https://example.invalid/"
+store_identity = ""
+login_state = ""
+rules_url = ""
+operation_guidance = ""
+permission_notes = ""
+
+[entries]
+products = ""
+orders = ""
+customer_service = ""
+analytics = ""
+advertising = ""
+
+[fields]
+external_id = ""
+title = ""
+price = ""
+currency = ""
+stock = ""
+
+[capabilities]
+store_identity = "UNKNOWN"
+products_read = "UNKNOWN"
+products_write = "UNKNOWN"
+orders = "UNKNOWN"
+customer_service = "UNKNOWN"
+analytics = "UNKNOWN"
+advertising = "UNKNOWN"

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Ecommerce Ops local acceptance</title>
+<label for="sample">Shared sample</label>
+<input id="sample">
+<button id="save">Save sample</button>
+<output id="result"></output>
+<script>
+const input = document.querySelector('#sample');
+const result = document.querySelector('#result');
+input.value = result.textContent = localStorage.getItem('sample') || '';
+document.querySelector('#save').onclick = () => {
+  localStorage.setItem('sample', input.value);
+  result.textContent = input.value;
+};
+</script>

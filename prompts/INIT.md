@@ -1,0 +1,7 @@
+# 新电脑初始化
+
+复制以下整段给以本仓库作为工作目录的 Codex。
+
+> 读取 AGENTS.md、prompts/INIT.md 和 system-init Skill，识别当前系统和项目根目录，直接执行项目级初始化。复用兼容的系统基础环境，所有项目安装的依赖、MCP、配置、缓存及运营数据放在项目内。启动或复用人机共用 Chrome，实际调用 MCP 完成浏览器测试并执行 system-doctor。禁止修改全局环境。需要可信授权、登录、重启 Codex 或外部系统依赖时保存阶段状态，说明人工操作和恢复方式。输出真实 PASS、FAIL、BLOCKED、UNKNOWN 验收报告，直接执行初始化。
+
+macOS/Ubuntu 运行 `sh scripts/bootstrap.sh init`。Windows 运行 `./scripts/bootstrap.ps1 init`。GUI 或浏览器权限尚未就绪时可追加 `--no-browser` 先安装项目依赖。按 docs/acceptance.md 继续验收。

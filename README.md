@@ -1,0 +1,25 @@
+# ecommerce-ops
+
+Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可见的 Chrome 运营窗口。Python CLI 管理本地环境、浏览器和 SQLite，SQLite 快照用于跨电脑迁移。
+
+## 初始化
+
+先安装并登录 Codex，取得仓库，向 Codex 粘贴 [初始化提示](prompts/INIT.md)。macOS 与 Ubuntu 使用 `sh scripts/bootstrap.sh init`，Windows 使用 `./scripts/bootstrap.ps1 init`。引导器使用已安装的 Python 3.9+。运行时使用锁定的 CPython 和 Node LTS。Linux GUI 需要图形会话及 Google Chrome Stable。Google Chrome 的 Linux arm64、需要额外系统库的环境及缺少可用桌面会话的环境应现场核对上游支持。macOS arm64 已实测。其余架构和 Windows 原生路径等待实机验证。
+
+初始化报告位于 `.runtime/logs/init.json` 和 `.runtime/logs/init.md`。信任项目后打开新的 Codex 会话，检查 `/mcp` 并调用 `list_pages` 验证项目 MCP。保持正常 Codex 安全设置。按 [验收步骤](docs/acceptance.md) 记录实际人机操作。
+
+## CLI
+
+从根目录运行 `.venv/bin/python -m ecommerce_ops <命令>`，Windows Python 路径为 `.venv/Scripts/python.exe`。
+
+- `init`、`doctor`、`status`、`upgrade`、`rollback-config`
+- `browser start|status|pause|resume|stop|restart`，可附加 `--profile <名称>`。默认服务器连接 default。需要另一个 Profile 时在该服务器的项目环境配置中设置 `ECOMMERCE_OPS_PROFILE` 并重新加载。
+- `store list`，`task list`，`task resume <ID>`
+- `backup <文件.sqlite3>`、`export <文件.sqlite3>`、`restore <文件.sqlite3> --confirm replace-business-data`、`import <文件.sqlite3> --confirm replace-business-data`
+- `clean`，`reset environment --confirm environment`，`reset business --confirm business`
+
+备份将业务库写入 `.runtime/backups/`。迁移时另外复制授权的业务素材或报告，新机重新安装本地运行时并由人工登录。清理缓存和环境重置宜在安装任务结束后执行。恢复与升级见 [恢复提示](prompts/RECOVERY.md) 和 [升级提示](prompts/UPGRADE.md)。
+
+从 [平台模板](platforms/README.md) 接入首个真实店铺。先取得可验证的店铺身份和只读快照，再使用 [运营流程](workflows/operations.md) 与 [权限规则](workflows/permissions.md)。
+
+项目已记录 [本机验收结果](docs/local-validation.md)。`store register`、`task add` 和 `task bind` 可登记店铺、任务和 Chrome CDP 标签页标识。使用各子命令的 `--help` 查看参数。

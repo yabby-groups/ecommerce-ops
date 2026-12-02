@@ -1,0 +1,5 @@
+# Generated per computer by init. Windows uses .venv/Scripts/python.exe.
+[mcp_servers.ecommerce_ops_chrome]
+command = "<project-venv-python>"
+args = ["-m", "ecommerce_ops.mcp"]
+cwd = "<project-root>"

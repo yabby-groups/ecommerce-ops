@@ -1,0 +1,10 @@
+/.runtime/
+/.venv/
+/node_modules/
+/workspace/
+/.codex/config.toml
+/platforms/local/
+__pycache__/
+*.py[cod]
+*.sqlite*
+.env*
