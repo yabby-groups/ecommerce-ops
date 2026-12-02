@@ -68,3 +68,10 @@ APT 或下载中断时查看 `.runtime/logs/host-setup.log` 和 `.runtime/host/s
 用 MCP 查到相同标签页，再由 MCP 打开新的本地测试页并现场确认可见。
 验证任务接管、回到自动化、Chrome 重启后的测试登录、RDP 共享、系统重启和密钥链解锁。
 记录用到的会话类型和主机，区分实际运行、静态配置和 UNKNOWN。
+
+## 更新 Codex CLI
+
+从项目目录运行 `bash deploy/ubuntu/update-codex.sh`。脚本查询官方稳定版，
+校验安装包的 SHA-256 并检查 CLI 版本，再切换项目的 Codex 入口。
+关闭并重新打开终端中的 Codex 或 **Ecommerce Codex** 即可使用更新后的版本。
+项目部署会复用已经安装的 Codex。
