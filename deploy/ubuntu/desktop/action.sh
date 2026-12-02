@@ -18,7 +18,13 @@ case "${1:-}" in
             read -r -p 'Press Enter to close.'
             exit 2
         fi
-        exec env -u CODEX_HOME "$ROOT/.runtime/bin/codex" ;;
+        if env -u CODEX_HOME "$ROOT/.runtime/bin/codex" --no-daemon; then
+            exit 0
+        else
+            status=$?
+            read -r -p "Codex exited with status $status. Press Enter to close." || true
+            exit "$status"
+        fi ;;
     browser) bash "$DEPLOY/lib/native.sh" activate ;;
     status)
         bash "$DEPLOY/doctor.sh" || true
