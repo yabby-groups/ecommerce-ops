@@ -17,8 +17,8 @@ Codex 和锁定的 MCP。项目 Node 保持版本固定，Ubuntu 工作站可复
 ## 登录、远程和重启
 
 登录主机现有 GNOME 会话。XDG 登录入口启动项目的 systemd 用户服务。可在终端用
-`bash deploy/ubuntu/start.sh` 手动恢复。在 GNOME 应用搜索中打开 **Ecommerce Codex** 并按提示登录
-项目 Codex，并在受信任项目中执行 MCP `list_pages`。使用
+`bash deploy/ubuntu/start.sh` 手动恢复。在 GNOME 应用搜索中打开 **Ecommerce Codex**。使用第三方 API 时，在项目的
+`.runtime/host/codex/config.toml` 中配置服务商和模型。进入受信任项目后执行 MCP `list_pages`。使用
 `bash deploy/ubuntu/stop.sh` 停调度器，追加 `--all` 同时关闭项目 Chrome。
 服务日志可从 `systemctl --user list-units 'ecommerce-*'` 定位并用
 `journalctl --user -u UNIT` 查看。登录前机器报告 WAITING_FOR_DESKTOP。

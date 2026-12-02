@@ -11,14 +11,7 @@ case "${1:-}" in
         done
         mkdir -p "$ROOT/.runtime/logs"
         bash "$DEPLOY/start.sh" 2>&1 | tee -a "$ROOT/.runtime/logs/desktop-start.log" ;;
-    codex)
-        if ! bash "$DEPLOY/agent.sh" login status >/dev/null 2>&1; then
-            if ! bash "$DEPLOY/agent.sh" login; then
-                read -r -p 'Login did not complete. Press Enter to close.'
-                exit 1
-            fi
-        fi
-        exec bash "$DEPLOY/agent.sh" ;;
+    codex) exec bash "$DEPLOY/agent.sh" ;;
     browser) bash "$DEPLOY/lib/native.sh" activate ;;
     status)
         bash "$DEPLOY/doctor.sh" || true
