@@ -36,15 +36,15 @@ def save(path, value):
 
 
 @contextmanager
-def lock(name):
+def lock(name, blocking=True):
     with (RUN / "locks" / name).open("a+b") as handle:
         if os.name == "nt":
             import msvcrt
             handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)
         else:
             import fcntl
-            fcntl.flock(handle, fcntl.LOCK_EX)
+            fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
         yield
 
 

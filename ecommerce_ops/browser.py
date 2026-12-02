@@ -40,7 +40,11 @@ def paths(name):
 
 def owned(process, profile, binary):
     try:
-        return (Path(process.exe()).resolve() == binary
+        # Google Stable launches the actual ELF binary beside its shell wrapper.
+        executable = binary.with_name("chrome") if sys.platform.startswith("linux") else binary
+        if not executable.is_file():
+            executable = binary
+        return (Path(process.exe()).resolve() == executable
                 and f"--user-data-dir={profile}" in process.cmdline()
                 and "--remote-debugging-port=0" in process.cmdline())
     except (psutil.Error, OSError):
@@ -81,9 +85,11 @@ def endpoint(name="default"):
 
 
 def arguments(binary, profile):
-    return [str(binary), f"--user-data-dir={profile}", "--remote-debugging-port=0",
-            "--remote-debugging-address=127.0.0.1", "--no-first-run",
-            "--no-default-browser-check", "about:blank"]
+    options = [str(binary), f"--user-data-dir={profile}", "--remote-debugging-port=0",
+               "--remote-debugging-address=127.0.0.1", "--no-first-run", "--no-default-browser-check"]
+    if os.getenv("ECOMMERCE_OPS_PERSISTENT_X11") == "1":
+        return options + ["--ozone-platform=x11", "--restore-last-session"]
+    return options + ["about:blank"]
 
 
 def start(name="default"):

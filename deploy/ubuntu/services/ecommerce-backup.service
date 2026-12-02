@@ -1,0 +1,10 @@
+[Unit]
+Description=Ecommerce local business backup
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+EnvironmentFile=-@ROOT@/.runtime/host/host.env
+ExecStart=@ROOT@/.venv/bin/python -m ecommerce_ops.host backup
+UMask=0077

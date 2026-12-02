@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "state": {"type": "string", "enum": ["SUCCEEDED", "WAITING_FOR_HUMAN"]},
+    "source_url": {"type": "string"},
+    "observed_at": {"type": "string"},
+    "identity_evidence": {"type": "string"},
+    "observations": {"type": "array", "items": {"type": "string"}},
+    "missing": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["state", "source_url", "observed_at", "identity_evidence", "observations", "missing"],
+  "additionalProperties": false
+}

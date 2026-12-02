@@ -4,15 +4,61 @@ import os
 import subprocess
 import sys
 import threading
+from pathlib import Path
 
 from . import browser
 from .cdp import node
-from .local import ROOT, child_environment, lock, setup
+from .local import ROOT, child_environment, lock, save, setup
 
 ENTRY = ROOT / "node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js"
 
 
+class ScheduledScope:
+    def __init__(self, path):
+        self.data = json.loads(Path(path).read_text())
+        self.calls = self.data["calls"]
+        self.pages = set()
+        self.snapshots = 0
+
+    def check(self, message):
+        from .scheduler import page_target
+
+        if self.calls <= 0:
+            return "Scheduled MCP call limit reached"
+        self.calls -= 1
+        params = message.get("params", {})
+        tool = params.get("name")
+        arguments = params.get("arguments", {})
+        if tool not in {"list_pages", "take_snapshot"}:
+            return "Scheduled tasks permit only scoped page observation"
+        try:
+            if page_target(self.data["url"]) != self.data["target"]:
+                raise ValueError("CDP target changed")
+        except (OSError, RuntimeError, ValueError):
+            return "Assigned page changed. Operator verification required."
+        if tool == "take_snapshot" and (set(arguments) != {"pageId"}
+                                       or arguments["pageId"] not in self.pages):
+            return "Snapshot requires the assigned pageId from list_pages"
+        return None
+
+    def response(self, message, tool):
+        result = message.get("result")
+        if not result or result.get("isError"):
+            return
+        structured = result.get("structuredContent", {})
+        if tool == "list_pages":
+            pages = [page for page in structured.get("pages", []) if page["url"] == self.data["url"]]
+            self.pages = {page["id"] for page in pages} if len(pages) == 1 else set()
+            result["structuredContent"] = {"pages": pages if self.pages else []}
+            result["content"] = [{"type": "text", "text": json.dumps(result["structuredContent"])}]
+        elif tool == "take_snapshot" and structured.get("snapshot"):
+            self.snapshots += 1
+            save(Path(self.data["receipt"]), {"snapshots": self.snapshots})
+
+
 def serve(profile):
+    scope_path = os.getenv("ECOMMERCE_OPS_SCOPE")
+    scope = ScheduledScope(scope_path) if scope_path else None
     url, _ = browser.endpoint(profile)
     child = subprocess.Popen(
         [node(), ENTRY, "--browserUrl", url, "--no-usage-statistics",
@@ -32,11 +78,16 @@ def serve(profile):
         try:
             for line in child.stdout:
                 message = json.loads(line)
-                output(line)
                 with idle:
-                    pending.pop(message.get("id"), None)
+                    tool = pending.pop(message.get("id"), None)
+                    if scope and tool:
+                        scope.response(message, tool)
+                        line = (json.dumps(message) + "\n").encode()
+                    output(line)
                     idle.notify_all()
         finally:
+            if child.poll() is None:
+                child.terminate()
             with idle:
                 pending.clear()
                 idle.notify_all()
@@ -58,11 +109,13 @@ def serve(profile):
                                 reason = "Browser endpoint changed. Restart the Codex session."
                         except (ValueError, RuntimeError, OSError):
                             reason = "Cannot verify original browser. See prompts/RECOVERY.md."
+                    if not reason and scope:
+                        reason = scope.check(message)
                     if reason:
                         output((json.dumps(header | {"error": {"code": -32000, "message": reason}}) + "\n").encode())
                         continue
                     request_id = message["id"]
-                    pending[request_id] = True
+                    pending[request_id] = message["params"]["name"]
                     child.stdin.write(line)
                     child.stdin.flush()
                     # Pause acquires the same cross-process lock after the current action drains.

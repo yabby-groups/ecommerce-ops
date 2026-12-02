@@ -23,3 +23,9 @@ Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可�
 从 [平台模板](platforms/README.md) 接入首个真实店铺。先取得可验证的店铺身份和只读快照，再使用 [运营流程](workflows/operations.md) 与 [权限规则](workflows/permissions.md)。
 
 项目已记录 [本机验收结果](docs/local-validation.md)。`store register`、`task add` 和 `task bind` 可登记店铺、任务和 Chrome CDP 标签页标识。使用各子命令的 `--help` 查看参数。
+
+## Ubuntu 专用生产主机
+
+普通 macOS、Windows 和 Ubuntu 环境继续使用项目 bootstrap。Ubuntu Server 26.04 LTS amd64 专用主机可直接执行 `bash deploy/ubuntu/setup.sh`。部署前可用 `--plan` 查看变更。
+
+[部署](docs/ubuntu-deployment.md) · [运维](docs/ubuntu-operations.md) · [故障恢复](docs/ubuntu-troubleshooting.md) · [验收](docs/ubuntu-acceptance.md)

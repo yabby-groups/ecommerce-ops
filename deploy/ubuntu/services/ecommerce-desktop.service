@@ -1,0 +1,15 @@
+[Unit]
+Description=Ecommerce persistent X11 desktop
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+ExecStart=/bin/bash @ROOT@/deploy/ubuntu/lib/desktop.sh
+Restart=always
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

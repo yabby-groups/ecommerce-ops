@@ -1,0 +1,27 @@
+[Unit]
+Description=Ecommerce shared Google Chrome
+Wants=ecommerce-desktop.service
+After=ecommerce-desktop.service
+PartOf=ecommerce-desktop.service
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+Environment=DISPLAY=:19
+Environment=ECOMMERCE_OPS_PERSISTENT_X11=1
+Environment=XDG_CONFIG_HOME=@ROOT@/.runtime/host/desktop-config
+Environment=XAUTHORITY=@ROOT@/.runtime/host/Xauthority
+Environment=GTK_IM_MODULE=ibus
+Environment=XMODIFIERS=@im=ibus
+ExecStartPre=/bin/bash @ROOT@/deploy/ubuntu/lib/display-ready.sh
+ExecStart=@ROOT@/.venv/bin/python -m ecommerce_ops.host browser-service
+Restart=always
+RestartSec=10
+UMask=0077
+KillMode=mixed
+TimeoutStopSec=25
+
+[Install]
+WantedBy=multi-user.target
