@@ -6,7 +6,7 @@ shortcuts="$STATE/shortcuts"
 applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
 prefix=$(desktop_unit desktop)
-entries=(ecommerce-ops browser status pause resume)
+entries=(ecommerce-ops browser status pause resume codex)
 
 install_entry() {
     local entry=$1 destination=$2
@@ -27,6 +27,8 @@ case "${1:-}" in
         for entry in "${entries[@]}"; do
             sed "s|@ROOT@|$ROOT|g" "$DEPLOY/desktop/$entry.desktop.in" > "$shortcuts/$entry.desktop"
         done ;;
+    --install-codex)
+        install_entry codex "$applications/$prefix-codex.desktop" ;;
     --install-menu)
         for entry in "${entries[@]}"; do
             install_entry "$entry" "$applications/$prefix-$entry.desktop"
@@ -43,5 +45,5 @@ case "${1:-}" in
             remove_entry "$(cat "$STATE/autostart")"
             rm -f "$STATE/autostart"
         fi ;;
-    *) die 'Usage: integrate.sh render|--install-menu|--install-autostart|remove' ;;
+    *) die 'Usage: integrate.sh render|--install-codex|--install-menu|--install-autostart|remove' ;;
 esac

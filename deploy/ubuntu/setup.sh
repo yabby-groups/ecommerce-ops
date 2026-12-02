@@ -203,6 +203,7 @@ if [[ $mode == desktop ]]; then
         fi
         step waiting-for-desktop
         bash "$DEPLOY/desktop/integrate.sh" --install-autostart
+        bash "$DEPLOY/desktop/integrate.sh" --install-codex
         if (( gnome )) && [[ $(systemctl show display-manager.service -p Id --value) == gdm.service ]] &&
             ! systemctl is-active --quiet display-manager.service; then
             sudo systemctl start --no-block display-manager.service

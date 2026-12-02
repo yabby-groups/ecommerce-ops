@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ecommerce Codex
+Comment=Open Codex in the ecommerce project
+Exec=xdg-terminal-exec /bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh codex
+Path=@ROOT@
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
+X-Ecommerce-Checkout=@ROOT@
