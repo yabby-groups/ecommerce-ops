@@ -35,6 +35,7 @@ class BrowserMigrationTests(unittest.TestCase):
             self.assertEqual(migration.system(), "windows")
             self.assertEqual(migration.chrome_directory(), self.root / "Google/Chrome/User Data")
         with patch.object(migration.sys, "platform", "linux"), \
+             patch.object(migration.os, "name", "posix"), patch.object(migration, "Path", type(self.root)), \
              patch.object(migration.platform, "freedesktop_os_release", return_value={"ID": "ubuntu"}), \
              patch.object(migration, "RUN", self.root), \
              patch.dict(migration.os.environ, {"XDG_CONFIG_HOME": str(self.root), "CHROME_CONFIG_HOME": "",
