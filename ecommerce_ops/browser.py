@@ -26,6 +26,7 @@ def chrome_path():
     else:
         candidates = [Path(path) for name in ("google-chrome-stable", "google-chrome")
                       if (path := shutil.which(name))]
+        candidates.append(RUN / "tools/google-chrome/opt/google/chrome/google-chrome")
     for path in candidates:
         if path.is_file():
             return path.resolve()
@@ -89,6 +90,8 @@ def arguments(binary, profile):
                "--remote-debugging-address=127.0.0.1", "--no-first-run", "--no-default-browser-check"]
     if os.getenv("ECOMMERCE_OPS_PERSISTENT_X11") == "1":
         return options + ["--ozone-platform=x11", "--restore-last-session"]
+    if (desktop := os.getenv("ECOMMERCE_OPS_DESKTOP")) in {"wayland", "x11"}:
+        return options + [f"--ozone-platform={desktop}", "--restore-last-session"]
     return options + ["about:blank"]
 
 

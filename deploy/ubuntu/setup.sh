@@ -1,25 +1,40 @@
 #!/usr/bin/env bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
-mode=${1:-interactive}
-[[ $# -le 1 ]] || die 'Usage: setup.sh [--plan|--apply|--resume|--check]'
-case "$mode" in
-    --check) exec bash "$DEPLOY/doctor.sh" ;;
-    interactive|--plan|--apply|--resume) ;;
-    *) die 'Usage: setup.sh [--plan|--apply|--resume|--check]' ;;
-esac
+action=interactive
+requested=
+system_chrome=0
+usage='Usage: setup.sh [--mode desktop|server] [--plan|--apply|--resume|--check] [--allow-system-chrome]'
+while (( $# )); do
+    case "$1" in
+        --mode)
+            [[ -z $requested && ${2:-} =~ ^(desktop|server)$ ]] || die "$usage"
+            requested=$2
+            shift ;;
+        --plan|--apply|--resume|--check)
+            [[ $action == interactive ]] || die "$usage"
+            action=$1 ;;
+        --allow-system-chrome) system_chrome=1 ;;
+        *) die "$usage" ;;
+    esac
+    shift
+done
 host
-owned_units
-
-packages=(git ca-certificates curl xz-utils unzip python3 dbus-x11 xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings xauth x11-utils tigervnc-standalone-server tigervnc-tools fonts-noto-cjk ibus ibus-libpinyin)
-if ! systemctl is-active --quiet ssh.service && ! systemctl is-active --quiet ssh.socket; then
-    packages+=(openssh-server)
+previous=$(deployment_mode)
+mode=${requested:-$previous}
+if [[ $action == --check ]]; then
+    exec bash "$DEPLOY/doctor.sh" "$mode"
 fi
+if [[ $mode == server || $previous == server ]]; then
+    owned_units
+fi
+source "$DEPLOY/profiles/$mode.conf"
 missing=()
 for package in "${packages[@]}"; do
     [[ $(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true) == 'install ok installed' ]] || missing+=("$package")
 done
 chrome=0
-command -v google-chrome-stable >/dev/null || command -v google-chrome >/dev/null || chrome=1
+command -v google-chrome-stable >/dev/null || command -v google-chrome >/dev/null ||
+    [[ -x $ROOT/.runtime/tools/google-chrome/opt/google/chrome/google-chrome ]] || chrome=1
 printf '%s\n' "$PRETTY_NAME $(dpkg --print-architecture), user $(id -un), $(nproc) CPU, $ROOT"
 df -h "$ROOT"
 free -h
@@ -29,22 +44,31 @@ for binary in git sudo python3 node uv codex google-chrome-stable Xtigervnc; do
 done
 apt-cache policy
 printf 'APT packages to install: %s\n' "${missing[*]:-none}"
-printf 'Install official system Chrome: %s\n' "$chrome"
-printf 'Prepare locked project runtime, configure persistent X11 on :19 (VNC loopback 5919), and register %s\n' "${UNITS[*]}"
+printf 'Deployment mode: %s\n' "$mode"
+if [[ $mode == server ]]; then
+    printf 'Install official system Chrome if needed: %s\n' "$chrome"
+    printf 'Prepare locked project runtime, persistent X11 on :19 (VNC loopback 5919), and system services\n'
+else
+    printf 'Prepare locked project runtime, current desktop session and project shortcuts\n'
+    printf 'Project-local Chrome needed: %s. System fallback authorized: %s\n' "$chrome" "$system_chrome"
+    if graphical_session; then
+        printf 'PASS active %s desktop for current operator\n' "$SESSION_TYPE"
+    else
+        printf 'BLOCKED WAITING_FOR_DESKTOP\n'
+    fi
+fi
 for domain in github.com nodejs.org dl.google.com registry.npmjs.org; do
     getent ahosts "$domain" >/dev/null && printf 'DNS PASS %s\n' "$domain" || printf 'DNS BLOCKED %s\n' "$domain"
 done
-if ! systemctl is-active --quiet ecommerce-desktop.service; then
+if [[ $mode == server ]] && ! systemctl is-active --quiet ecommerce-desktop.service; then
     [[ ! -e /tmp/.X19-lock && ! -S /tmp/.X11-unix/X19 ]] || die 'X11 display :19 already in use'
     [[ -z $(ss -H -ltn 'sport = :5919') ]] || die 'TCP 5919 already in use'
 fi
-[[ $mode != --plan ]] || exit 0
-if [[ $mode == interactive ]]; then
+[[ $action != --plan ]] || exit 0
+if [[ $action == interactive ]]; then
     read -r -p 'Apply these host changes? [y/N] ' answer
     [[ $answer == y || $answer == Y ]] || exit 0
 fi
-command -v sudo >/dev/null || die 'sudo is required'
-sudo -v
 mkdir -p "$STATE" "$ROOT/.runtime/"{logs,tools,bin,temp,locks}
 exec 9>"$ROOT/.runtime/locks/host-setup"
 flock -n 9 || die 'Another deployment is running'
@@ -52,23 +76,76 @@ exec > >(tee -a "$ROOT/.runtime/logs/host-setup.log") 2>&1
 stage=preflight
 trap 'printf "BLOCKED stage=%s line=%s. Run setup.sh --resume after correcting the error.\n" "$stage" "$LINENO" >&2' ERR
 step() { stage=$1; printf '%s %s\n' "$(date -Is)" "$stage"; printf '%s\n' "$stage" > "$STATE/stage"; }
+exec 8>"$ROOT/.runtime/locks/desktop-lifecycle"
+flock -n 8 || die 'Desktop lifecycle operation in progress'
+if [[ $(deployment_mode) != "$mode" ]]; then
+    [[ ! -e /etc/systemd/system/ecommerce-desktop.service ]] ||
+        die 'Stop and uninstall the Server services before switching modes'
+    if systemctl --user is-active --quiet "$(desktop_unit browser).service" ||
+        systemctl --user is-active --quiet "$(desktop_unit scheduler).service"; then
+        die 'Stop the Desktop services before switching modes'
+    fi
+    [[ ! -e $STATE/autostart ]] || die 'Uninstall the Desktop autostart before switching modes'
+    if [[ -x $PY ]]; then
+        "$PY" -m ecommerce_ops.host check-profile-idle
+    fi
+fi
+printf '%s\n' "$mode" > "$STATE/mode.tmp"
+mv -f "$STATE/mode.tmp" "$STATE/mode"
+exec 8>&-
 step packages
-if (( ${#missing[@]} || chrome )); then
+if (( ${#missing[@]} )) || { [[ $mode == server ]] && (( chrome )); }; then
     sudo apt-get update
 fi
 if (( ${#missing[@]} )); then
     sudo apt-get install -y --no-install-recommends "${missing[@]}"
 fi
 if (( chrome )); then
-    curl -fLSs --retry 2 --max-time 300 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$ROOT/.runtime/temp/google-chrome.deb"
-    sudo apt-get install -y "$ROOT/.runtime/temp/google-chrome.deb"
-    rm -f "$ROOT/.runtime/temp/google-chrome.deb"
+    deb="$ROOT/.runtime/temp/google-chrome.deb"
+    curl -fLSs --retry 2 --max-time 300 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$deb"
+    if [[ $mode == desktop ]]; then
+        chrome_dir=$(mktemp -d "$ROOT/.runtime/tools/google-chrome.XXXXXX")
+        dpkg-deb -x "$deb" "$chrome_dir"
+        if "$chrome_dir/opt/google/chrome/google-chrome" --version; then
+            mv "$chrome_dir" "$ROOT/.runtime/tools/google-chrome"
+        else
+            rm -rf -- "$chrome_dir"
+            (( system_chrome )) || die 'Local Chrome failed its loader check. Review Chrome dependencies or use --allow-system-chrome.'
+            sudo apt-get update
+            sudo apt-get install -y "$deb"
+        fi
+    else
+        sudo apt-get install -y "$deb"
+    fi
+    rm -f "$deb"
 fi
 step runtime
 python3 scripts/bootstrap.py --install-only
 python3 "$DEPLOY/lib/install-codex.py"
 # Generate config and migrate directly. Browser and Codex auth are verified separately.
 "$PY" -c 'from ecommerce_ops import configuration, db, local; local.setup(); db.migrate(); configuration.configure()'
+
+if [[ $mode == desktop ]]; then
+    step shortcuts
+    bash "$DEPLOY/desktop/integrate.sh" render
+    step desktop-ready
+    if ! bash "$DEPLOY/start.sh"; then
+        desktop_environment || die 'WAITING_FOR_DESKTOP'
+        if command -v google-chrome-stable >/dev/null || command -v google-chrome >/dev/null; then
+            die 'System Chrome or desktop services failed readiness'
+        fi
+        (( system_chrome )) || die 'Inspect the local Chrome failure before authorizing --allow-system-chrome'
+        bash "$DEPLOY/stop.sh" --all
+        curl -fLSs --retry 2 --max-time 300 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$ROOT/.runtime/temp/google-chrome.deb"
+        sudo apt-get update
+        sudo apt-get install -y "$ROOT/.runtime/temp/google-chrome.deb"
+        rm -f "$ROOT/.runtime/temp/google-chrome.deb"
+        bash "$DEPLOY/start.sh"
+    fi
+    step complete
+    printf 'Codex authentication: bash deploy/ubuntu/agent.sh login\n'
+    exit 0
+fi
 
 step desktop-credential
 if [[ ! -s $STATE/vnc.passwd ]]; then

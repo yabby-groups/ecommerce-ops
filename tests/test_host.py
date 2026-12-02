@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 from pathlib import Path
 import tempfile
 import time
@@ -72,6 +73,15 @@ class HostTests(unittest.TestCase):
             self.assertIsNone(scope.check({"params": {"name": "take_snapshot", "arguments": {"pageId": 3}}}))
         scope.response({"result": {"structuredContent": {"snapshot": {"id": 1}}}}, "take_snapshot")
         self.assertEqual(json.loads(receipt.read_text()), {"snapshots": 1})
+
+    def test_desktop_scope_blocks_calls_after_session_locks(self):
+        path = self.root / "scope.json"
+        path.write_text(json.dumps({"calls": 2}))
+        scope = ScheduledScope(path)
+        with patch.dict(os.environ, {"ECOMMERCE_OPS_DESKTOP": "wayland"}), patch.object(
+                scheduler, "desktop_session", return_value=False):
+            self.assertIn("locked", scope.check({"params": {"name": "list_pages"}}))
+        self.assertEqual(scope.calls, 2)
 
     def test_business_backup_and_retention(self):
         asset = self.root / "workspace/assets/item.txt"

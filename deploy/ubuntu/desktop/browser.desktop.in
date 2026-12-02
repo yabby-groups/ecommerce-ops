@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ecommerce Browser
+Exec=/bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh browser
+Path=@ROOT@
+Terminal=true
+X-Ecommerce-Checkout=@ROOT@

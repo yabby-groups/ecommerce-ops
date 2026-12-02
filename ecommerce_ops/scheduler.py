@@ -232,6 +232,26 @@ def stop(_signal, _frame):
     STOP = True
 
 
+def desktop_session(action):
+    try:
+        return subprocess.run(
+            ["bash", ROOT / "deploy/ubuntu/lib/native.sh", action],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
+        ).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def mcp_ready():
+    try:
+        return subprocess.run(
+            [sys.executable, "-m", "scripts.smoke", "--probe"], cwd=ROOT,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20,
+        ).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def worker(max_runs, max_tokens):
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
@@ -239,16 +259,34 @@ def worker(max_runs, max_tokens):
     with lock("scheduler-worker", blocking=False):
         recover()
         capabilities()
+        desktop = bool(os.getenv("ECOMMERCE_OPS_DESKTOP"))
+        verified_endpoint = None
         while not STOP:
+            if desktop and not desktop_session("session-active"):
+                verified_endpoint = None
+                time.sleep(5)
+                continue
             if not PAUSE.exists() and not browser.paused("default"):
                 try:
-                    browser.endpoint()
+                    endpoint, _ = browser.endpoint()
                 except (OSError, RuntimeError, ValueError, IndexError):
                     time.sleep(5)
                     continue
+                if desktop and endpoint != verified_endpoint:
+                    if not mcp_ready():
+                        time.sleep(5)
+                        continue
+                    verified_endpoint = endpoint
+                if desktop and not auth_ready():
+                    time.sleep(15)
+                    continue
                 day = datetime.now(timezone.utc).date().isoformat()
                 with lock("scheduler-dispatch"):
-                    claimed = None if PAUSE.exists() or browser.paused("default") else claim(day, max_runs, max_tokens)
+                    ready = not STOP and not PAUSE.exists() and not browser.paused("default")
+                    if ready and (not desktop or desktop_session("session-active")):
+                        claimed = claim(day, max_runs, max_tokens)
+                    else:
+                        claimed = None
                 if claimed:
                     task, attempt = claimed
                     try:

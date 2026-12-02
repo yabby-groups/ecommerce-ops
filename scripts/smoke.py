@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from functools import partial
 import json
+import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import re
 import subprocess
@@ -13,9 +14,12 @@ from ecommerce_ops.local import ROOT, RUN, now, save, setup
 
 
 @contextmanager
-def client():
+def client(probe=False):
+    env = dict(os.environ)
+    if probe:
+        env["ECOMMERCE_OPS_MCP_PROBE"] = "1"
     with subprocess.Popen([sys.executable, "-m", "ecommerce_ops.mcp"], cwd=ROOT,
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env) as child:
         counter = 0
 
         def request(method, params, notification=False, allow_error=False):
@@ -118,4 +122,8 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    if sys.argv[1:] == ["--probe"]:
+        with client(probe=True) as request:
+            request("tools/call", {"name": "list_pages"})
+    else:
+        run()

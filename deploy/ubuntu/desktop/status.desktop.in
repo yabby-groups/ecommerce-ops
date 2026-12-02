@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ecommerce Status
+Exec=/bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh status
+Path=@ROOT@
+Terminal=true
+X-Ecommerce-Checkout=@ROOT@

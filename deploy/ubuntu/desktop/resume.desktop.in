@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ecommerce Resume
+Exec=/bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh resume
+Path=@ROOT@
+Terminal=true
+X-Ecommerce-Checkout=@ROOT@

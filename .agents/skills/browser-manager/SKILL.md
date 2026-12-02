@@ -14,3 +14,5 @@ description: 启动、复用、接管或恢复共用 Chrome。
 **验证与接管** 实例归属、登录或页面冲突时交人工。用可回查证据记录结果或缺口。
 
 **输出与经验** Profile、店铺、标签页和任务检查点。保存在项目本地，记录来源、时间与复核条件。
+
+**Ubuntu 生产模式** Ubuntu Desktop 从当前本地图形会话运行 deploy/ubuntu/start.sh，使用项目 Profile。通过队列 handoff 等待在途 MCP 完成，再用本地或经授权的活动桌面共享操作同一窗口。恢复前验证登录和页面，并执行 release 和 continue。

@@ -12,19 +12,24 @@ import time
 
 import psutil
 
-from . import browser, db, host_backup, scheduler
+from . import browser, configuration, db, host_backup, scheduler
 from .local import ROOT, RUN, lock, setup
 
 
 def supervise_browser():
-    if os.geteuid() == 0 or not os.getenv("DISPLAY"):
-        raise ValueError("Chrome requires the ordinary operator's X11 service")
+    desktop = os.getenv("ECOMMERCE_OPS_DESKTOP")
+    if os.geteuid() == 0 or not (os.getenv("DISPLAY") or (desktop == "wayland" and os.getenv("WAYLAND_DISPLAY"))):
+        raise ValueError("Chrome requires the ordinary operator's graphical session")
+    if desktop and not scheduler.desktop_session("session-alive"):
+        return
     browser.start()
     process, _, _ = browser.identity()
     failures = 0
     signal.signal(signal.SIGTERM, scheduler.stop)
     while not scheduler.STOP:
         time.sleep(3)
+        if desktop and not scheduler.desktop_session("session-alive"):
+            break
         if not process.is_running() or process.status() == psutil.STATUS_ZOMBIE:
             raise RuntimeError("Chrome exited")
         try:
@@ -36,6 +41,22 @@ def supervise_browser():
                 # The enclosing service terminates the old Chrome process tree.
                 raise RuntimeError("Chrome endpoint failed three readiness probes")
     browser.stop("default")
+
+
+def check_profile_idle():
+    profile, _ = browser.paths("default")
+    try:
+        binary = browser.chrome_path()
+    except RuntimeError:
+        binary = None
+    if binary and any(browser.owned(process, profile, binary) for process in psutil.process_iter()):
+        raise ValueError("Stop the project Chrome before changing its service owner")
+
+
+def activate_browser():
+    from .cdp import activate_page
+
+    activate_page(browser.endpoint()[0])
 
 
 def status():
@@ -56,6 +77,24 @@ def status():
         "human_takeover": browser.paused("default"), "tasks": counts, "running_task_ids": current, "recent": recent,
         "disk_free": shutil.disk_usage(ROOT).free, "memory_available": psutil.virtual_memory().available,
     }
+
+
+def diagnostic():
+    with sqlite3.connect(f"file:{db.DATABASE}?mode=ro", uri=True) as connection:
+        counts = dict(connection.execute("SELECT state,count(*) FROM scheduled_tasks GROUP BY state"))
+    return {"tasks": counts, "dispatch_paused": scheduler.PAUSE.exists(),
+            "human_takeover": browser.paused("default")}
+
+
+def check_isolation():
+    from .cdp import node
+
+    for path in (Path(sys.executable), RUN, RUN / "browser/profiles/default", db.DATABASE, node(),
+                 configuration.SETTINGS, ROOT / "node_modules", scheduler.CODEX,
+                 ROOT / ".agents/skills", ROOT / "workspace", RUN / "logs"):
+        if not path.resolve(strict=True).is_relative_to(ROOT):
+            raise ValueError("Runtime path leaves the checkout")
+    scheduler.capabilities()
 
 
 def queue(args):
@@ -94,7 +133,7 @@ def queue(args):
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    for action in ("browser-service", "status"):
+    for action in ("browser-service", "status", "check-profile-idle", "activate-browser", "diagnostic", "check-isolation"):
         commands.add_parser(action)
     worker = commands.add_parser("worker")
     worker.add_argument("--daily-runs", type=int, default=int(os.getenv("ECO_DAILY_RUNS", "8")))
@@ -119,10 +158,22 @@ def main():
                           ("attempts", 2), ("calls", 6)):
         add.add_argument(f"--{name}", type=int, default=default)
     args = parser.parse_args()
+    if args.command == "diagnostic":
+        print(json.dumps(diagnostic()))
+        return
+    if args.command == "check-isolation":
+        check_isolation()
+        return
     setup()
     (RUN / "host").mkdir(exist_ok=True)
     if args.command == "browser-service":
         supervise_browser()
+        return
+    if args.command == "check-profile-idle":
+        check_profile_idle()
+        return
+    if args.command == "activate-browser":
+        activate_browser()
         return
     db.migrate()
     if args.command == "worker":

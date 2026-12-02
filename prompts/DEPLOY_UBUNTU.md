@@ -1,3 +1,5 @@
-识别当前 Ubuntu 系统和项目目录。优先使用 Ubuntu Server 26.04 LTS，运行 bash deploy/ubuntu/setup.sh --plan，展示宿主机必要变更并取得授权。运行专用部署入口，复用现有初始化、MCP 和 Skills。人工完成 VNC、Codex 和店铺认证后，运行 setup.sh --check 并按 docs/ubuntu-acceptance.md 验证远程共享 Chrome、真实 MCP、接管、调度、开机恢复和备份。
+在 Ubuntu 26.04 LTS amd64 仓库根目录运行 `bash deploy/ubuntu/setup.sh --plan`，核对自动识别的模式及宿主机变更。按实际目标使用统一入口或 `setup-desktop.sh`、`setup-server.sh`。使用对应部署文档。安装和注册服务前核对授权。
 
-实际执行授权的部署与验收步骤，并使用 PASS、FAIL、BLOCKED、UNKNOWN 记录证据。项目相关配置和数据留在项目目录。尚未安装 Codex 的主机直接使用 Bash 部署。
+Desktop 复用当前活动的本地图形会话。记录 Wayland/X11 和已有 Chrome，缺少会话时报告 WAITING_FOR_DESKTOP。Server 使用持久化虚拟桌面，人工设置 VNC 密码。两种模式均交人工完成 Codex 和店铺认证。远程共享和 Desktop 登录自启动需单独授权。
+
+实际运行 `--check` 和对应目标主机验收脚本，记录 PASS、FAIL、BLOCKED、UNKNOWN。空缺的实机证据保留 UNKNOWN。项目运行环境和数据保存在 checkout。

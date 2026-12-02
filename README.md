@@ -26,6 +26,6 @@ Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可�
 
 ## Ubuntu 专用生产主机
 
-普通 macOS、Windows 和 Ubuntu 环境继续使用项目 bootstrap。Ubuntu Server 26.04 LTS amd64 专用主机可直接执行 `bash deploy/ubuntu/setup.sh`。部署前可用 `--plan` 查看变更。
+普通 macOS、Windows 和 Ubuntu 环境继续使用项目 bootstrap。Ubuntu 26.04 LTS amd64 可用 `bash deploy/ubuntu/setup.sh --plan` 查看自动识别及变更，再运行 `bash deploy/ubuntu/setup.sh`。Desktop 采用当前可见用户桌面，Server 采用随开机启动的虚拟桌面。 [部署入口](docs/ubuntu-deployment.md)
 
 [部署](docs/ubuntu-deployment.md) · [运维](docs/ubuntu-operations.md) · [故障恢复](docs/ubuntu-troubleshooting.md) · [验收](docs/ubuntu-acceptance.md)

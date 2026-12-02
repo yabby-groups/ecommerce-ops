@@ -1,6 +1,6 @@
 # Ubuntu 运营
 
-`start.sh` 启动桌面、共享 Chrome 和调度器。默认 `stop.sh` 停止调度器，`restart.sh` 重启调度器。传入 `--all` 同时操作桌面和 Chrome。`status.sh` 查看服务及任务状态，`doctor.sh` 核查回环监听、实例归属和认证。
+Server 的 `start.sh` 启动虚拟桌面、共享 Chrome 和调度器。Desktop 的 `start.sh` 从当前活动图形会话启动共享 Chrome 和调度器。默认 `stop.sh` 停止调度器，`restart.sh` 重启调度器。传入 `--all` 同时操作 Chrome 及其托管服务。Desktop 保持原生桌面运行。`status.sh` 查看服务及任务状态，`doctor.sh` 核查回环监听、实例归属和认证。
 
 使用现有 `python -m ecommerce_ops store register` 登记店铺，按 [适配器说明](../platforms/README.md) 配置本地文件。远程登录后，在专用 Chrome 打开唯一一个精确匹配适配器的 HTTPS 标签页，并人工核对店铺。 [运营计划模板](../deploy/ubuntu/templates/operations-plan.md)
 
@@ -22,7 +22,7 @@
 每日备份 SQLite、workspace、knowledge 和本地平台适配器。默认最近 7 份、合计 5 GiB，可用 `.runtime/host/host.env` 配置。SQLite 使用在线备份，工作区文件逐个复制。需要跨文件一致时先暂停运营。归档范围排除 Chrome Profile、VNC 和 Codex 认证目录。
 
 ```bash
-sudo systemctl start ecommerce-backup.service
+.venv/bin/python -m ecommerce_ops.host backup
 .venv/bin/python -m ecommerce_ops.host verify-backup .runtime/backups/host/BACKUP_FOLDER
 bash deploy/ubuntu/upgrade.sh --apply REVIEWED_LOCAL_REVISION
 ```

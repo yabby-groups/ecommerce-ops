@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ecommerce Pause
+Exec=/bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh pause
+Path=@ROOT@
+Terminal=true
+X-Ecommerce-Checkout=@ROOT@

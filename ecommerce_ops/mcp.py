@@ -21,7 +21,10 @@ class ScheduledScope:
         self.snapshots = 0
 
     def check(self, message):
-        from .scheduler import page_target
+        from .scheduler import desktop_session, page_target
+
+        if os.getenv("ECOMMERCE_OPS_DESKTOP") and not desktop_session("session-active"):
+            return "The local graphical session is unavailable or locked."
 
         if self.calls <= 0:
             return "Scheduled MCP call limit reached"
@@ -137,5 +140,8 @@ if __name__ == "__main__":
     setup()
     profile = os.getenv("ECOMMERCE_OPS_PROFILE", "default")
     browser.paths(profile)
-    with lock(f"mcp-{profile}"):
-        serve(profile)
+    try:
+        with lock(f"mcp-{profile}", blocking=os.getenv("ECOMMERCE_OPS_MCP_PROBE") != "1"):
+            serve(profile)
+    except BlockingIOError:
+        sys.exit("BLOCKED another MCP session owns the Profile")

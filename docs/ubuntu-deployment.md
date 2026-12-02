@@ -1,26 +1,17 @@
-# Ubuntu 专用运营主机
+# Ubuntu 26.04 LTS 生产部署
 
-生产目标为 Ubuntu Server 26.04 LTS amd64。官方发布说明列出 26.04.1。Desktop 也使用专用 XFCE/X11 会话，保留已有 Wayland 会话。arm64 对本项目采用的 Google Chrome Stable Linux 发行渠道标记 BLOCKED，Codex CLI 自身有 Linux arm64 资产。 [Ubuntu](https://documentation.ubuntu.com/release-notes/26.04/) · [Chrome](https://support.google.com/chrome/a/answer/7100626) · [Codex](https://github.com/openai/codex/releases/tag/rust-v0.173.0)
-
-使用普通 sudo 账户。在需要 Git 获取仓库时，可使用 Ubuntu APT 安装 Git，或将已获取的仓库复制到新主机。进入仓库根目录后运行。
+专用部署支持 amd64。新建 checkout 自动参考当前活动图形会话、显示管理器和已安装桌面组件。已部署 checkout 优先使用 `.runtime/host/mode`。其他环境继续使用跨平台 bootstrap。
 
 ```bash
 bash deploy/ubuntu/setup.sh --plan
 bash deploy/ubuntu/setup.sh
-bash deploy/ubuntu/agent.sh login
 bash deploy/ubuntu/setup.sh --check
 ```
 
-交互部署显示变更并询问确认，然后提示设置 VNC 密码。已准备 VNC 密码文件时可使用 `--apply`。失败后检查 `.runtime/logs/host-setup.log` 和 `.runtime/host/stage`，修复原因后使用 `--resume` 重跑幂等阶段。
+`--mode desktop` 和 `--mode server` 可显式选择。等价入口为 `setup-desktop.sh` 和 `setup-server.sh`。各入口支持 `--plan`、`--apply`、`--resume`、`--check`。
 
-APT 从主机当前 Ubuntu 源解析 XFCE、TigerVNC、中文字体、IBus 和宿主引导 Python。Chrome 优先复用系统 Stable，否则安装官方 amd64 DEB，依赖由 APT 解析。Google DEB 的维护脚本可能注册自身更新源。项目锁定 Node 24.23.0、Python 3.14.2、uv 0.9.16、Chrome DevTools MCP 1.14.0 和 Codex CLI 0.173.0。Codex 认证通过自身流程生成，认证和操作系统日志属于外部边界。项目目录隔离是路径和生命周期约定。 [MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) · [Codex 非交互模式](https://developers.openai.com/codex/noninteractive/)
+- Desktop 使用普通登录用户当前的可见桌面，支持本地操作和经授权的活动会话远程共享。 [Desktop 部署和验收](ubuntu-desktop-deployment.md)
+- Server 使用持久化虚拟 X11 桌面和 SSH 隧道内的 VNC，支持开机后在无本地登录状态下运行。 [Server 部署](ubuntu-server-deployment.md)
+- 两种模式共用项目运行时、Profile、Skills、官方 Chrome DevTools MCP、SQLite、调度与备份。 [运行手册](ubuntu-operations.md)
 
-## 远程连接
-
-在 macOS Terminal、Windows PowerShell 或 Ubuntu Terminal 的 OpenSSH 客户端执行，将用户和地址换成实际值。已有私网可提供 SSH 地址。
-
-```bash
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5919:127.0.0.1:5919 operator@SERVER
-```
-
-保持隧道开启，用 TigerVNC Viewer 连接 `127.0.0.1::5919`，输入部署时设置的密码。若本地端口冲突，将前一个 5919 改为 15919，Viewer 连接 `127.0.0.1::15919`。使用已打开的运营 Chrome。可用 Viewer 远端调整选项或 XFCE 显示面板测试分辨率。
+切换前完成或安全暂停任务，通过原模式 `stop.sh --all` 和 `uninstall.sh --apply` 停止 Chrome 和移除服务入口。再显式运行目标模式部署，核对登录和页面后恢复队列。保留同一 checkout 的业务数据、登录和配置。Google Chrome 的 Linux amd64 发行包与系统沙盒受主机发行版兼容性约束。
