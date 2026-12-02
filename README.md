@@ -29,3 +29,7 @@ Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可�
 普通 macOS、Windows 和 Ubuntu 环境继续使用项目 bootstrap。Ubuntu 26.04 LTS amd64 可用 `bash deploy/ubuntu/setup.sh --plan` 查看自动识别及变更，再运行 `bash deploy/ubuntu/setup.sh`。Desktop 采用当前可见用户桌面，Server 采用随开机启动的虚拟桌面。 [部署入口](docs/ubuntu-deployment.md)
 
 [部署](docs/ubuntu-deployment.md) · [运维](docs/ubuntu-operations.md) · [故障恢复](docs/ubuntu-troubleshooting.md) · [验收](docs/ubuntu-acceptance.md)
+
+## 全渠道业务运营
+
+执行 `python -m ecommerce_ops business catalog` 查平台目录，`business plan` 选择当前任务的指南。项目支持本地商品主档、刊登草稿、CRM、版本化报价、利润测算和按操作记录的能力证据。15 条业务工作流使用原队列执行单页只读观察。接入、样例命令和业务数据格式见 [全渠道业务运营](docs/business-operations.md)，本轮验证见 [业务验收](docs/business-acceptance.md)。

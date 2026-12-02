@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from . import browser, configuration, db, platforms
+from . import browser, business, configuration, db, platforms, workflows
 from .local import ROOT, RUN, child_environment, lock, now
 
 SKILLS = {
@@ -21,6 +21,14 @@ SKILLS = {
     "competitors": "competitor-analysis", "marketing": "marketing-ops",
     "daily": "daily-operations", "weekly": "weekly-review",
 }
+
+def workflow_scope(task, market, account_type):
+    plan = workflows.plan(task["kind"], task["platform"])
+    if not market or not account_type:
+        raise ValueError("Business workflow needs --market and --account-type")
+    return plan
+
+
 CODEX = RUN / "bin/codex"
 PAUSE = RUN / "host/dispatch-paused"
 STOP = False
@@ -45,17 +53,28 @@ def enqueue(args):
         raise ValueError("Invalid schedule limits")
     task_id = uuid4().hex
     with db.connect() as connection:
+        connection.execute("BEGIN IMMEDIATE")
         store = connection.execute("SELECT * FROM stores WHERE id=?", (args.store,)).fetchone()
         if not store or store["profile"] != "default":
             raise ValueError("Register the store on the dedicated default Chrome profile")
         registered_page(store, args.url)
+        if args.kind not in SKILLS:
+            workflow_scope({"kind": args.kind, "platform": store["platform"]}, args.market, args.account_type)
+            existing = connection.execute("""SELECT s.id FROM scheduled_tasks s JOIN operation_tasks o USING(id)
+                WHERE o.store_id=? AND s.kind=? AND s.page_url=? AND s.input=? AND s.period=?
+                AND s.market=? AND s.account_type=? AND s.state NOT IN ('CANCELLED','FAILED','SUCCEEDED')""",
+                (args.store, args.kind, args.url, args.input, args.period, getattr(args, "market", ""),
+                 getattr(args, "account_type", ""))).fetchone()
+            if existing:
+                return existing["id"]
         connection.execute("""INSERT INTO operation_tasks(id, store_id, target, action, impact, level, updated)
                               VALUES (?, ?, ?, ?, 'Read-only scheduled observation', 0, ?)""",
                            (task_id, args.store, args.url, args.kind, now()))
         connection.execute("""INSERT INTO scheduled_tasks(id, kind, input, page_url, priority, due,
-                              period, timeout, max_attempts, call_budget) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                              period, timeout, max_attempts, call_budget, market, account_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                            (task_id, args.kind, args.input, args.url, args.priority, time.time() + args.delay,
-                            args.period, args.timeout, args.attempts, args.calls))
+                            args.period, args.timeout, args.attempts, args.calls, getattr(args, "market", ""),
+                            getattr(args, "account_type", "")))
     return task_id
 
 
@@ -141,6 +160,16 @@ def run_task(task, attempt):
     folder.mkdir(parents=True, mode=0o700)
     if not auth_ready():
         return "WAITING_FOR_HUMAN", 0, "Check Codex login", "", "UNKNOWN"
+    plan = None
+    if task["kind"] not in SKILLS:
+        try:
+            plan = workflow_scope(task, task["market"], task["account_type"])
+        except ValueError:
+            return "WAITING_FOR_HUMAN", 0, "Verify workflow and target scope", "", "UNKNOWN"
+        with db.connect() as connection:
+            if not business.has_live_read(connection, task["store_id"], task["market"], task["account_type"],
+                                          plan["capability"], plan["operation"], task["page_url"]):
+                return "WAITING_FOR_HUMAN", 0, "Record verified live read for the required operation", "", "UNKNOWN"
     try:
         registered_page(task, task["page_url"])
         target = page_target(task["page_url"])
@@ -153,8 +182,11 @@ def run_task(task, attempt):
     receipt = folder / "mcp-receipt.json"
     scope_file.write_text(json.dumps({"url": task["page_url"], "target": target,
                                       "calls": task["call_budget"], "receipt": str(receipt)}))
-    skill = ROOT / ".agents/skills" / SKILLS[task["kind"]] / "SKILL.md"
-    prompt = f"""Read and use the existing skill at {skill}. Task {task['id']}.
+    skills = plan["load"] if plan else [f".agents/skills/{SKILLS[task['kind']]}/SKILL.md"]
+    goal = plan["goal"] if plan else task["kind"]
+    prompt = f"""Read only these task guides: {', '.join(skills)}. Task {task['id']}.
+Observation goal: {goal}.
+
 Read the assigned store page through {configuration.SERVER}. First call list_pages, then take_snapshot with
 its pageId. Verify platform {task['platform']} and store external identity {task['external_id']} visibly.
 Only report observations supported by this page and include source URL, time and verification evidence.

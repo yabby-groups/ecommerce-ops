@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "platforms": [
+    {
+      "id": "taobao",
+      "name": "淘宝",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "tmall",
+      "name": "天猫",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "jd",
+      "name": "京东",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "pinduoduo",
+      "name": "拼多多",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "xianyu",
+      "name": "闲鱼",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "1688",
+      "name": "1688",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "suning",
+      "name": "苏宁易购",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "vip",
+      "name": "唯品会",
+      "category": "domestic",
+      "aliases": []
+    },
+    {
+      "id": "wechat-channels",
+      "name": "微信视频号",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "wechat-shop",
+      "name": "微信小店",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "douyin",
+      "name": "抖音",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "douyin-shop",
+      "name": "抖音电商",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "kuaishou",
+      "name": "快手",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "kuaishou-shop",
+      "name": "快手电商",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "xiaohongshu",
+      "name": "小红书",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "bilibili",
+      "name": "哔哩哔哩",
+      "category": "content-commerce",
+      "aliases": []
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "ebay",
+      "name": "eBay",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "aliexpress",
+      "name": "AliExpress",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "tiktok-shop",
+      "name": "TikTok Shop",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "shopee",
+      "name": "Shopee",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "lazada",
+      "name": "Lazada",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "temu",
+      "name": "Temu",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "shein",
+      "name": "SHEIN",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "etsy",
+      "name": "Etsy",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "walmart",
+      "name": "Walmart Marketplace",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "mercado-libre",
+      "name": "Mercado Libre",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "rakuten",
+      "name": "Rakuten",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "coupang",
+      "name": "Coupang",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "qoo10",
+      "name": "Qoo10",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "ozon",
+      "name": "Ozon",
+      "category": "cross-border",
+      "aliases": []
+    },
+    {
+      "id": "alibaba-international",
+      "name": "Alibaba.com",
+      "category": "b2b",
+      "aliases": [
+        "阿里巴巴国际站"
+      ]
+    },
+    {
+      "id": "made-in-china",
+      "name": "Made-in-China",
+      "category": "b2b",
+      "aliases": [
+        "中国制造网"
+      ]
+    },
+    {
+      "id": "global-sources",
+      "name": "Global Sources",
+      "category": "b2b",
+      "aliases": [
+        "环球资源"
+      ]
+    },
+    {
+      "id": "dhgate",
+      "name": "DHgate",
+      "category": "b2b",
+      "aliases": [
+        "敦煌网"
+      ]
+    },
+    {
+      "id": "tradekey",
+      "name": "TradeKey",
+      "category": "b2b",
+      "aliases": []
+    },
+    {
+      "id": "ec21",
+      "name": "EC21",
+      "category": "b2b",
+      "aliases": []
+    },
+    {
+      "id": "shopify",
+      "name": "Shopify",
+      "category": "independent-store",
+      "aliases": []
+    },
+    {
+      "id": "woocommerce",
+      "name": "WooCommerce",
+      "category": "independent-store",
+      "aliases": []
+    },
+    {
+      "id": "shopline",
+      "name": "SHOPLINE",
+      "category": "independent-store",
+      "aliases": []
+    },
+    {
+      "id": "shoplazza",
+      "name": "Shoplazza",
+      "category": "independent-store",
+      "aliases": []
+    },
+    {
+      "id": "bigcommerce",
+      "name": "BigCommerce",
+      "category": "independent-store",
+      "aliases": []
+    },
+    {
+      "id": "magento",
+      "name": "Magento",
+      "category": "independent-store",
+      "aliases": []
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "pinterest",
+      "name": "Pinterest",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "whatsapp-business",
+      "name": "WhatsApp Business",
+      "category": "social-media",
+      "aliases": []
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit",
+      "category": "social-media",
+      "aliases": []
+    }
+  ]
+}

@@ -12,3 +12,7 @@
 - 普通跨平台环境继续使用 scripts/bootstrap.sh 或 scripts/bootstrap.ps1。专用 Ubuntu 26.04 amd64 主机使用 deploy/ubuntu/setup.sh，宿主机变更须经操作员授权。
 - Server 使用系统服务管理持久化虚拟桌面、Chrome 和调度器。Desktop 使用普通用户当前活动的图形会话以及临时 systemd 用户服务。桌面菜单、登录自启动、远程共享和电源策略变更须经操作员授权。
 - 两种模式共用运营 Chrome Profile、MCP 和队列。远程接管使用各模式现有运营桌面。切换前停止旧模式服务和相关任务。自动队列仅观察绑定页面，外部写入继续遵守原运营工作流。
+
+## 业务任务加载
+
+用 `python -m ecommerce_ops business plan WORKFLOW PLATFORM` 选取当前通用、业务和平台指南。仅加载目标店铺、商品及适用经验。平台接入、能力取证及工作流入口见 [全渠道业务运营](docs/business-operations.md)。

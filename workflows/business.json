@@ -1,0 +1,391 @@
+{
+  "domestic-store-daily": {
+    "categories": [
+      "domestic"
+    ],
+    "skills": [
+      "daily-operations",
+      "order-manager"
+    ],
+    "capability": "order",
+    "operation": "list",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "每日核对待处理订单、库存异常与经营指标，按履约时限排序",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "每日核对待处理订单、库存异常与经营指标，按履约时限排序",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "店铺订单与库存观测",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "逾期率和缺货率"
+  },
+  "cross-border-store-daily": {
+    "categories": [
+      "cross-border"
+    ],
+    "skills": [
+      "store-analytics",
+      "cross-border-commerce"
+    ],
+    "capability": "analytics",
+    "operation": "overview",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "按市场核对销售、费用与仓库，标记退款及汇率偏差",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "按市场核对销售、费用与仓库，标记退款及汇率偏差",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "市场、币种、仓库与运营异常",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "按市场比较贡献利润与退货"
+  },
+  "foreign-trade-daily": {
+    "categories": [
+      "b2b"
+    ],
+    "skills": [
+      "daily-operations",
+      "foreign-trade"
+    ],
+    "capability": "inquiry",
+    "operation": "list",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "记录新询盘、采购阶段、下一次跟进和负责任务",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "记录新询盘、采购阶段、下一次跟进和负责任务",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "询盘来源与 CRM 跟进草稿",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "有效询盘和响应时长"
+  },
+  "buyer-development": {
+    "categories": [
+      "b2b",
+      "social-media"
+    ],
+    "skills": [
+      "market-research",
+      "foreign-trade"
+    ],
+    "capability": "lead",
+    "operation": "discover",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "从公开商务资料筛选公司、核对采购信号和联系依据",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "从公开商务资料筛选公司、核对采购信号和联系依据",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "附来源的企业候选与资格记录",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "合格线索率与询盘率"
+  },
+  "inquiry-to-quotation": {
+    "categories": [
+      "b2b"
+    ],
+    "skills": [
+      "pricing-analysis",
+      "foreign-trade"
+    ],
+    "capability": "inquiry",
+    "operation": "detail",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "核对规格、数量、国家和交期，确认费用与术语后计算报价",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "核对规格、数量、国家和交期，确认费用与术语后计算报价",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "含来源、有效期的版本化报价",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "报价响应率与成本偏差"
+  },
+  "quotation-to-order": {
+    "categories": [
+      "b2b"
+    ],
+    "skills": [
+      "pricing-analysis",
+      "foreign-trade"
+    ],
+    "capability": "quotation",
+    "operation": "detail",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "核对已接受报价版本、授权及合同条款，记录单证和履约节点",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "核对已接受报价版本、授权及合同条款，记录单证和履约节点",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "订单草稿与单证待办",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "成交率与按期交付率"
+  },
+  "supplier-sourcing": {
+    "categories": [
+      "domestic",
+      "b2b"
+    ],
+    "skills": [
+      "product-research",
+      "supplier-sourcing"
+    ],
+    "capability": "product",
+    "operation": "list",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "按同规格比较 MOQ、阶梯价、样品、资质、交期和运费",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "按同规格比较 MOQ、阶梯价、样品、资质、交期和运费",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "可追溯供应商对比和样品计划",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "样品通过率与到货成本"
+  },
+  "product-multi-platform-launch": {
+    "categories": [
+      "domestic",
+      "content-commerce",
+      "cross-border",
+      "independent-store"
+    ],
+    "skills": [
+      "product-listing",
+      "product-master"
+    ],
+    "capability": "product",
+    "operation": "list",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "从主档逐店映射字段，核对差异、库存时间、定价和素材授权",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "从主档逐店映射字段，核对差异、库存时间、定价和素材授权",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "逐店刊登草稿及字段缺失清单",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "刊登转化与利润"
+  },
+  "content-commerce-daily": {
+    "categories": [
+      "content-commerce",
+      "cross-border"
+    ],
+    "skills": [
+      "store-analytics",
+      "content-commerce"
+    ],
+    "capability": "analytics",
+    "operation": "content",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "按内容 ID 对齐留存、商品点击、订单和可归因利润",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "按内容 ID 对齐留存、商品点击、订单和可归因利润",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "内容及商品联动报表",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "按归因口径比较成交和利润"
+  },
+  "short-video-campaign": {
+    "categories": [
+      "content-commerce",
+      "social-media"
+    ],
+    "skills": [
+      "product-content",
+      "content-commerce"
+    ],
+    "capability": "content",
+    "operation": "list",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "从用户需求提取卖点，制定脚本、拍摄要求和平台版本",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "从用户需求提取卖点，制定脚本、拍摄要求和平台版本",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "原创制作计划、版本与发布草稿",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "比较开场留存、完播与商品点击"
+  },
+  "creator-collaboration": {
+    "categories": [
+      "content-commerce",
+      "social-media",
+      "cross-border"
+    ],
+    "skills": [
+      "marketing-ops",
+      "content-commerce"
+    ],
+    "capability": "affiliate",
+    "operation": "list",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "核对创作者受众、报价、素材权利和披露要求，准备合作草稿",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "核对创作者受众、报价、素材权利和披露要求，准备合作草稿",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "合作候选、交付及归因约定",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "按新增转化和增量利润复盘"
+  },
+  "livestream-planning": {
+    "categories": [
+      "content-commerce",
+      "cross-border"
+    ],
+    "skills": [
+      "marketing-ops",
+      "content-commerce"
+    ],
+    "capability": "livestream",
+    "operation": "overview",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "核对直播资格、商品状态、讲解顺序和履约能力",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "核对直播资格、商品状态、讲解顺序和履约能力",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "直播脚本、商品安排与复盘计划",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "停留、点击、成交与退款"
+  },
+  "independent-store-growth": {
+    "categories": [
+      "independent-store"
+    ],
+    "skills": [
+      "store-analytics",
+      "independent-store-growth"
+    ],
+    "capability": "analytics",
+    "operation": "overview",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "检查商品页、索引与性能，定位漏斗流失，准备可验证的改动草稿",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "检查商品页、索引与性能，定位漏斗流失，准备可验证的改动草稿",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "页面与漏斗诊断、实验计划",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "同口径转化、归因与复购"
+  },
+  "social-media-growth": {
+    "categories": [
+      "social-media"
+    ],
+    "skills": [
+      "market-research",
+      "social-growth"
+    ],
+    "capability": "analytics",
+    "operation": "overview",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "对比受众需求、内容反馈、站点流量和公开商务线索",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "对比受众需求、内容反馈、站点流量和公开商务线索",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "内容计划、线索资格和联系草稿",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "跟踪合格线索与有效流量"
+  },
+  "weekly-business-review": {
+    "categories": [
+      "domestic",
+      "content-commerce",
+      "cross-border",
+      "b2b",
+      "independent-store",
+      "social-media"
+    ],
+    "skills": [
+      "weekly-review"
+    ],
+    "capability": "analytics",
+    "operation": "overview",
+    "trigger": "人工发起或已授权的店铺排程",
+    "inputs": "平台、店铺、市场、账号类型、范围与日期区间，及适用的当地业务数据",
+    "goal": "对齐店铺、市场、日期和指标口径，核对销售、利润及经营效率",
+    "steps": [
+      "核对当前店铺、数据权限及统计口径",
+      "对齐店铺、市场、日期和指标口径，核对销售、利润及经营效率",
+      "保存来源、观察时间、缺失项及待复核动作"
+    ],
+    "authorization": "L0 读取和 L1 草稿。外部写入逐动作按 L2/L3 核对。",
+    "handoff": "登录、验证码、权限或店铺身份不明时等待人工。",
+    "outputs": "证据索引、周报和下一周期动作",
+    "acceptance": "附目标标识、来源、时间及逐项依据。排程验收只涵盖单个绑定页面的读取。",
+    "recovery": "重新取得页面身份与结果，核对上次证据后恢复，避免重复外部操作。",
+    "review": "核对上一周期动作效果"
+  }
+}

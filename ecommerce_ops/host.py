@@ -150,10 +150,12 @@ def main():
     for action in ("resume", "cancel"):
         schedule.add_parser(action).add_argument("id")
     add = schedule.add_parser("add")
-    add.add_argument("kind", choices=scheduler.SKILLS)
+    add.add_argument("kind", choices=sorted(set(scheduler.SKILLS) | scheduler.workflows.definitions().keys()))
     add.add_argument("store")
     add.add_argument("url")
     add.add_argument("--input", default="")
+    add.add_argument("--market", default="")
+    add.add_argument("--account-type", default="")
     for name, default in (("priority", 0), ("period", 0), ("delay", 0), ("timeout", 300),
                           ("attempts", 2), ("calls", 6)):
         add.add_argument(f"--{name}", type=int, default=default)

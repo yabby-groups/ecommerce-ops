@@ -9,7 +9,7 @@ import sys
 
 import psutil
 
-from . import browser, configuration, db
+from . import browser, business_cli, configuration, db
 from .local import ROOT, RUN, atomic, now, save, setup
 
 
@@ -91,12 +91,15 @@ def main():
     reset = commands.add_parser("reset")
     reset.add_argument("scope", choices=("environment", "business"))
     reset.add_argument("--confirm", required=True, choices=["environment", "business"])
+    business_cli.configure(commands)
     args = parser.parse_args()
     setup()
     result = None
     if args.command in {"init", "upgrade", "doctor", "status"}:
         initialize = args.command in {"init", "upgrade"}
         result = doctor(initialize and not args.no_browser, initialize)
+    elif args.command == "business":
+        result = business_cli.run(args)
     elif args.command == "browser":
         browser.paths(args.profile)
         if args.action in {"pause", "resume"}:
@@ -155,6 +158,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError, RuntimeError, sqlite3.Error, psutil.Error, subprocess.SubprocessError) as exc:
+    except (OSError, KeyError, TypeError, ValueError, RuntimeError, sqlite3.Error, psutil.Error, subprocess.SubprocessError) as exc:
         print(f"BLOCKED: {exc}", file=sys.stderr)
         sys.exit(2)
