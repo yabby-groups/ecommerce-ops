@@ -160,6 +160,13 @@ def run_task(task, attempt):
     folder.mkdir(parents=True, mode=0o700)
     if not auth_ready():
         return "WAITING_FOR_HUMAN", 0, "Check Codex login", "", "UNKNOWN"
+    with db.connect() as connection:
+        login = connection.execute(
+            "SELECT state FROM browser_login_checks WHERE store_id=? AND profile='default'",
+            (task["store_id"],),
+        ).fetchone()
+    if login and login["state"] in {"LOGIN_REQUIRED", "VERIFICATION_REQUIRED", "ACCESS_DENIED"}:
+        return "WAITING_FOR_HUMAN", 0, "Resolve the observed store login issue and run browser login-check", "", "UNKNOWN"
     plan = None
     if task["kind"] not in SKILLS:
         try:

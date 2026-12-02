@@ -15,7 +15,8 @@ def now():
 
 def setup():
     for name in ("tools", "bin", "cache", "temp", "browser/profiles", "database",
-                 "downloads", "logs", "locks", "backups"):
+                 "downloads", "logs", "locks", "backups", "browser/imports",
+                 "browser/migration-reports"):
         (RUN / name).mkdir(parents=True, exist_ok=True)
     for name in ("stores", "products", "assets", "reports", "tasks"):
         (ROOT / "workspace" / name).mkdir(parents=True, exist_ok=True)

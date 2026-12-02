@@ -3,7 +3,9 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 action=interactive
 requested=
 system_chrome=0
-usage='Usage: setup.sh [--mode desktop|server] [--plan|--apply|--resume|--check] [--allow-system-chrome]'
+migration_source=
+migration_mode=
+usage='Usage: setup.sh [--mode desktop|server] [--plan|--apply|--resume|--check] [--allow-system-chrome] [--migration-plan SOURCE MODE]'
 while (( $# )); do
     case "$1" in
         --mode)
@@ -13,6 +15,12 @@ while (( $# )); do
         --plan|--apply|--resume|--check)
             [[ $action == interactive ]] || die "$usage"
             action=$1 ;;
+        --migration-plan)
+            [[ -z $migration_source && ${2:-} =~ ^(macos|windows|ubuntu-desktop|ubuntu-server)$ &&
+                ${3:-} =~ ^(attach|sync|import)$ ]] || die "$usage"
+            migration_source=$2
+            migration_mode=$3
+            shift 2 ;;
         --allow-system-chrome) system_chrome=1 ;;
         *) die "$usage" ;;
     esac
@@ -45,6 +53,17 @@ done
 apt-cache policy
 printf 'APT packages to install: %s\n' "${missing[*]:-none}"
 printf 'Deployment mode: %s\n' "$mode"
+if [[ -n $migration_source ]]; then
+    [[ $migration_mode != attach || $migration_source == "ubuntu-$mode" ]] ||
+        die 'Attach only supports an existing Chrome on this host'
+    printf 'Optional browser migration plan: %s to Ubuntu %s via %s\n' "$migration_source" "$mode" "$migration_mode"
+fi
+migration_plan() {
+    if [[ -n $migration_source ]]; then
+        bash scripts/browser-migration/prepare.sh "$migration_source" "$migration_mode"
+    fi
+    printf 'Optional browser data migration: docs/browser-migration.md\n'
+}
 if [[ $mode == server ]]; then
     printf 'Install official system Chrome if needed: %s\n' "$chrome"
     printf 'Prepare locked project runtime, persistent X11 on :19 (VNC loopback 5919), and system services\n'
@@ -142,6 +161,7 @@ if [[ $mode == desktop ]]; then
         rm -f "$ROOT/.runtime/temp/google-chrome.deb"
         bash "$DEPLOY/start.sh"
     fi
+    migration_plan
     step complete
     printf 'Codex authentication: bash deploy/ubuntu/agent.sh login\n'
     exit 0
@@ -175,6 +195,7 @@ timeout 60 bash -c '
 for unit in ecommerce-desktop.service ecommerce-browser.service ecommerce-scheduler.service ecommerce-backup.timer; do
     systemctl is-active --quiet "$unit"
 done
+migration_plan
 step complete
 printf 'SSH tunnel on macOS, Windows or Ubuntu: ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5919:127.0.0.1:5919 %s@SERVER\n' "$(id -un)"
 printf 'TigerVNC Viewer: 127.0.0.1::5919\n'

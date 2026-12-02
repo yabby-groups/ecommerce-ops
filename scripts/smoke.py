@@ -14,8 +14,8 @@ from ecommerce_ops.local import ROOT, RUN, now, save, setup
 
 
 @contextmanager
-def client(probe=False):
-    env = dict(os.environ)
+def client(probe=False, profile="default"):
+    env = dict(os.environ) | {"ECOMMERCE_OPS_PROFILE": profile}
     if probe:
         env["ECOMMERCE_OPS_MCP_PROBE"] = "1"
     with subprocess.Popen([sys.executable, "-m", "ecommerce_ops.mcp"], cwd=ROOT,
@@ -54,7 +54,7 @@ def client(probe=False):
             child.wait(timeout=15)
 
 
-def run():
+def run(profile="default"):
     setup()
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=ROOT / "tests"))
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -70,9 +70,9 @@ def run():
         return int(re.search(r"(?m)^(\d+):[^\n]*" + re.escape(url) + r"(?:\)| |$)", call("list_pages"))[1])
 
     try:
-        initial = browser.start()
+        initial = browser.start(profile)
         token = "shared-sample-" + now()
-        with client() as request:
+        with client(profile=profile) as request:
             call("new_page", url=url)
             page = fixture_page()
             snapshot = call("take_snapshot", pageId=page)
@@ -90,24 +90,24 @@ def run():
             pages = call("list_pages")
             assert url in pages and "?tab=2" in pages
             report["mcp_interactions"] = "PASS"
-            browser.handoff("default", True)
+            browser.handoff(profile, True)
             try:
                 assert "paused" in request("tools/call", {"name": "list_pages"}, allow_error=True)["error"]["message"]
             finally:
-                browser.handoff("default", False)
+                browser.handoff(profile, False)
             call("take_snapshot", pageId=page)
             report["pause_resume"] = "PASS"
-        with client() as request:
+        with client(profile=profile) as request:
             assert "?tab=2" in call("list_pages")
-            assert browser.status("default")["url"] == initial["url"]
+            assert browser.status(profile)["url"] == initial["url"]
             report["stdio_disconnect_reconnect"] = "PASS"
-            browser.stop("default")
-            restarted = browser.start()
+            browser.stop(profile)
+            restarted = browser.start(profile)
             if restarted["url"] != initial["url"]:
                 response = request("tools/call", {"name": "list_pages"}, allow_error=True)
                 assert "changed" in response["error"]["message"]
                 report["port_change_refusal"] = "PASS"
-        with client() as request:
+        with client(profile=profile) as request:
             call("new_page", url=url)
             page = fixture_page()
             assert token in call("take_snapshot", pageId=page)
@@ -125,5 +125,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--probe"]:
         with client(probe=True) as request:
             request("tools/call", {"name": "list_pages"})
+    elif len(sys.argv) == 3 and sys.argv[1] == "--profile":
+        run(sys.argv[2])
     else:
         run()

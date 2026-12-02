@@ -16,3 +16,10 @@
 ## 业务任务加载
 
 用 `python -m ecommerce_ops business plan WORKFLOW PLATFORM` 选取当前通用、业务和平台指南。仅加载目标店铺、商品及适用经验。平台接入、能力取证及工作流入口见 [全渠道业务运营](docs/business-operations.md)。
+
+## 浏览器资料迁移
+
+按 [迁移提示词](prompts/MIGRATE_BROWSER.md) 和 [迁移手册](docs/browser-migration.md) 执行。
+先确认来源和目标 Profile，接管前排空在途任务。现有 Chrome 接入使用官方 `autoConnect`，
+人工明确授权窗口、进程和页面范围。Google 登录、设备验证及 Chrome 密码管理交人工。
+只导入明确挑选的非敏感资料。用实际店铺页面记录登录状态，缺少证据时保留 `UNKNOWN`。

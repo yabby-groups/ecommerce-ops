@@ -33,3 +33,10 @@ Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可�
 ## 全渠道业务运营
 
 执行 `python -m ecommerce_ops business catalog` 查平台目录，`business plan` 选择当前任务的指南。项目支持本地商品主档、刊登草稿、CRM、版本化报价、利润测算和按操作记录的能力证据。15 条业务工作流使用原队列执行单页只读观察。接入、样例命令和业务数据格式见 [全渠道业务运营](docs/business-operations.md)，本轮验证见 [业务验收](docs/business-acceptance.md)。
+
+## 浏览器资料迁移
+
+使用 `python -m ecommerce_ops browser discover` 查看本机项目 Chrome，使用
+`browser migrate plan` 规划 macOS、Windows 或 Ubuntu 来源。支持 Chrome 官方账号同步、
+离线收藏夹和标签页清单导入，以及经授权的本机 Chrome 接入。
+Ubuntu 安装可选择 `--migration-plan SOURCE MODE`。[浏览器迁移手册](docs/browser-migration.md)

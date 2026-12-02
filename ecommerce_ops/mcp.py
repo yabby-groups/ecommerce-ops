@@ -59,17 +59,28 @@ class ScheduledScope:
             save(Path(self.data["receipt"]), {"snapshots": self.snapshots})
 
 
-def serve(profile):
+def serve(profile, attached=False):
     scope_path = os.getenv("ECOMMERCE_OPS_SCOPE")
-    scope = ScheduledScope(scope_path) if scope_path else None
-    url, _ = browser.endpoint(profile)
+    if attached:
+        from .browser_attach import AttachScope
+
+        if scope_path:
+            raise ValueError("Scheduled tasks require the project Chrome")
+        scope = AttachScope(profile)
+        connection = ["--autoConnect", "--userDataDir", str(scope.directory)]
+    else:
+        scope = ScheduledScope(scope_path) if scope_path else None
+        url, _ = browser.endpoint(profile)
+        connection = ["--browserUrl", url]
     child = subprocess.Popen(
-        [node(), ENTRY, "--browserUrl", url, "--no-usage-statistics",
+        [node(), ENTRY, *connection, "--no-usage-statistics",
          "--no-performance-crux", "--no-category-network", "--no-category-emulation"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=child_environment(),
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL if attached else None, env=child_environment(),
     )
     output_lock = threading.Lock()
     pending = {}
+    listings = set()
     idle = threading.Condition()
 
     def output(line):
@@ -86,6 +97,14 @@ def serve(profile):
                     if scope and tool:
                         scope.response(message, tool)
                         line = (json.dumps(message) + "\n").encode()
+                    if attached and not tool and message.get("method"):
+                        continue
+                    if attached and message.get("id") in listings:
+                        listings.discard(message["id"])
+                        tools = message.get("result", {}).get("tools", [])
+                        if "result" in message:
+                            message["result"]["tools"] = [item for item in tools if item["name"] == "list_pages"]
+                            line = (json.dumps(message) + "\n").encode()
                     output(line)
                     idle.notify_all()
         finally:
@@ -101,12 +120,12 @@ def serve(profile):
         for line in sys.stdin.buffer:
             message = json.loads(line)
             if message.get("method") == "tools/call":
-                with lock(f"browser-{profile}"), idle:
+                with lock(f"browser-attach-{profile}" if attached else f"browser-{profile}"), idle:
                     header = {"jsonrpc": "2.0", "id": message.get("id")}
                     reason = None
-                    if browser.paused(profile):
+                    if not attached and browser.paused(profile):
                         reason = "Browser is paused for human handoff"
-                    else:
+                    elif not attached:
                         try:
                             if browser.endpoint(profile)[0] != url:
                                 reason = "Browser endpoint changed. Restart the Codex session."
@@ -124,6 +143,17 @@ def serve(profile):
                     # Pause acquires the same cross-process lock after the current action drains.
                     idle.wait_for(lambda: request_id not in pending)
             else:
+                if attached:
+                    method = message.get("method")
+                    if method not in {"initialize", "notifications/initialized", "tools/list", "ping"}:
+                        if "id" in message:
+                            error = {"jsonrpc": "2.0", "id": message["id"],
+                                     "error": {"code": -32601, "message": "Method unavailable for attached Chrome"}}
+                            output((json.dumps(error) + "\n").encode())
+                        continue
+                    if method == "tools/list":
+                        with idle:
+                            listings.add(message["id"])
                 child.stdin.write(line)
                 child.stdin.flush()
     finally:
@@ -138,10 +168,14 @@ def serve(profile):
 
 if __name__ == "__main__":
     setup()
-    profile = os.getenv("ECOMMERCE_OPS_PROFILE", "default")
+    attached = len(sys.argv) == 3 and sys.argv[1] == "--attach"
+    if len(sys.argv) != 1 and not attached:
+        sys.exit("Usage: python -m ecommerce_ops.mcp [--attach PROFILE]")
+    profile = sys.argv[2] if attached else os.getenv("ECOMMERCE_OPS_PROFILE", "default")
+    namespace = "mcp-attach" if attached else "mcp"
     browser.paths(profile)
     try:
-        with lock(f"mcp-{profile}", blocking=os.getenv("ECOMMERCE_OPS_MCP_PROBE") != "1"):
-            serve(profile)
+        with lock(f"{namespace}-{profile}", blocking=os.getenv("ECOMMERCE_OPS_MCP_PROBE") != "1"):
+            serve(profile, attached)
     except BlockingIOError:
         sys.exit("BLOCKED another MCP session owns the Profile")

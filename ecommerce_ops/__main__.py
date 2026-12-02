@@ -9,7 +9,7 @@ import sys
 
 import psutil
 
-from . import browser, business_cli, configuration, db
+from . import browser, browser_migration, business_cli, configuration, db
 from .local import ROOT, RUN, atomic, now, save, setup
 
 
@@ -65,9 +65,7 @@ def main():
         command = commands.add_parser(name)
         if name in {"init", "upgrade"}:
             command.add_argument("--no-browser", action="store_true")
-    command = commands.add_parser("browser")
-    command.add_argument("action", choices=("start", "status", "pause", "resume", "stop", "restart"))
-    command.add_argument("--profile", default="default")
+    browser_migration.configure(commands.add_parser("browser"))
     stores = commands.add_parser("store").add_subparsers(dest="action", required=True)
     stores.add_parser("list")
     register = stores.add_parser("register")
@@ -101,8 +99,9 @@ def main():
     elif args.command == "business":
         result = business_cli.run(args)
     elif args.command == "browser":
-        browser.paths(args.profile)
-        if args.action in {"pause", "resume"}:
+        if args.action in {"discover", "migrate", "login-check"}:
+            result = browser_migration.run(args)
+        elif args.action in {"pause", "resume"}:
             browser.handoff(args.profile, args.action == "pause")
         elif args.action == "restart":
             browser.stop(args.profile)
@@ -152,6 +151,8 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if isinstance(result, dict) and "checks" in result:
             return 2 if any(row["state"] == "BLOCKED" for row in result["checks"].values()) else 0
+        if isinstance(result, dict) and result.get("state") == "BLOCKED":
+            return 2
     return 0
 
 
