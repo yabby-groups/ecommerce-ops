@@ -89,7 +89,9 @@ def diagnostic():
 def check_isolation():
     from .cdp import node
 
-    for path in (Path(sys.executable), RUN, RUN / "browser/profiles/default", db.DATABASE, node(),
+    if not Path(sys.executable).absolute().is_relative_to(ROOT / ".venv"):
+        raise ValueError("Python entry point must be in the project virtual environment")
+    for path in (RUN, db.DATABASE, node(),
                  configuration.SETTINGS, ROOT / "node_modules", scheduler.CODEX,
                  ROOT / ".agents/skills", ROOT / "workspace", RUN / "logs"):
         if not path.resolve(strict=True).is_relative_to(ROOT):

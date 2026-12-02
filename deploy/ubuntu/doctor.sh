@@ -13,6 +13,7 @@ host
 mode=${1:-$(deployment_mode)}
 [[ $mode == desktop || $mode == server ]] || die 'Unknown deployment mode'
 result=0
+waiting=0
 check() {
     local label=$1
     shift
@@ -34,12 +35,17 @@ if [[ $mode == desktop ]]; then
             --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames
         check 'graphical session unlocked' test "$(loginctl show-session "$SESSION_ID" -p LockedHint --value)" = no
     else
+        waiting=1
         printf 'WAITING_FOR_DESKTOP no active local graphical session\n'
         result=2
     fi
-    check 'desktop Chrome service' systemctl --user is-active --quiet "$(desktop_unit browser).service"
+    if (( waiting )); then
+        printf 'WAITING_FOR_DESKTOP Chrome, scheduler and backup timer start on desktop login\n'
+    else
+        check 'desktop Chrome service' systemctl --user is-active --quiet "$(desktop_unit browser).service"
     check 'desktop scheduler service' systemctl --user is-active --quiet "$(desktop_unit scheduler).service"
     check 'desktop backup timer' systemctl --user is-active --quiet "$(desktop_unit backup).timer"
+    fi
     if command -v grdctl >/dev/null; then
         check 'GNOME Remote Desktop status query available' timeout 5 grdctl status
         remote_status=$(LC_ALL=C timeout 5 grdctl status 2>/dev/null || true)
@@ -113,9 +119,11 @@ if [[ -x $PY ]]; then
         printf 'FAIL compatible Chrome executable\n'
         result=2
     fi
-    check 'owned Chrome process, project Profile and loopback DevTools port' \
+    if (( ! waiting )); then
+        check 'owned Chrome process, project Profile and loopback DevTools port' \
         "$PY" -c 'from ecommerce_ops import browser; browser.endpoint()'
     check 'official MCP list_pages against owned Chrome (requires an idle MCP session)' timeout 25 "$PY" -m scripts.smoke --probe
+    fi
     if status=$(runtime diagnostic 2>/dev/null); then
         printf 'PASS project task and handoff state %s\n' "$status"
     else
