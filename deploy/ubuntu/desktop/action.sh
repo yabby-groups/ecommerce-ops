@@ -18,22 +18,6 @@ case "${1:-}" in
             read -r -p 'Press Enter to close.'
             exit 2
         fi
-        key_name=$("$PY" -c '
-import sys
-import tomllib
-
-with open(sys.argv[1], "rb") as file:
-    config = tomllib.load(file)
-provider = config.get("model_provider")
-print(config.get("model_providers", {}).get(provider, {}).get("env_key", ""))
-' "$config")
-        if [[ $key_name =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ && -z ${!key_name:-} ]]; then
-            IFS= read -rs -p "API key ($key_name): " provider_key
-            printf '\n'
-            [[ -n $provider_key ]] || exit 2
-            export "$key_name=$provider_key"
-            unset provider_key
-        fi
         exec env -u CODEX_HOME "$ROOT/.runtime/bin/codex" ;;
     browser) bash "$DEPLOY/lib/native.sh" activate ;;
     status)
