@@ -203,6 +203,10 @@ if [[ $mode == desktop ]]; then
         fi
         step waiting-for-desktop
         bash "$DEPLOY/desktop/integrate.sh" --install-autostart
+        if (( gnome )) && [[ $(systemctl show display-manager.service -p Id --value) == gdm.service ]] &&
+            ! systemctl is-active --quiet display-manager.service; then
+            sudo systemctl start --no-block display-manager.service
+        fi
         if [[ -e /run/reboot-required ]]; then
             printf 'WARN reboot requested by system packages. Resume with bash deploy/ubuntu/bootstrap.sh --resume.\n'
         fi
