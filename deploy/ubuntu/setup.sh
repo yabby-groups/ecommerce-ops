@@ -3,6 +3,11 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 action=interactive
 requested=
 system_chrome=0
+workstation=
+gnome=0
+remote_choice=
+login_choice=
+source "$DEPLOY/lib/gnome.sh"
 migration_source=
 migration_mode=
 usage='Usage: setup.sh [--mode desktop|server] [--plan|--apply|--resume|--check] [--allow-system-chrome] [--migration-plan SOURCE MODE]'
@@ -22,6 +27,10 @@ while (( $# )); do
             migration_mode=$3
             shift 2 ;;
         --allow-system-chrome) system_chrome=1 ;;
+        --install-gnome) workstation=1; gnome=1 ;;
+        --existing-desktop) workstation=1 ;;
+        --remote-desktop|--no-remote-desktop) remote_choice=$1 ;;
+        --enable-autologin|--disable-autologin) login_choice=$1 ;;
         *) die "$usage" ;;
     esac
     shift
@@ -36,6 +45,22 @@ if [[ $mode == server || $previous == server ]]; then
     owned_units
 fi
 source "$DEPLOY/profiles/$mode.conf"
+if [[ -n $workstation ]]; then
+    packages+=(wget fonts-noto-cjk)
+    if (( gnome )) && [[ $(detect_mode) != desktop ]]; then
+        packages+=(ubuntu-desktop-minimal gnome-keyring libpam-gnome-keyring)
+    fi
+    if [[ $remote_choice == --remote-desktop ]]; then
+        packages+=(gnome-remote-desktop)
+    fi
+    printf 'Workstation desktop installation=%s remote sharing=%s automatic login=%s\n' \
+        "$gnome" "${remote_choice:-unchanged}" "${login_choice:-unchanged}"
+    printf 'sudo: %s. Reboot required: %s\n' \
+        "$(sudo -n true 2>/dev/null && printf available || printf interactive-or-unavailable)" \
+        "$(test -f /run/reboot-required && printf yes || printf no)"
+    df -Pk "$ROOT" /
+    ss -H -ltn 'sport = :3389'
+fi
 missing=()
 for package in "${packages[@]}"; do
     [[ $(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true) == 'install ok installed' ]] || missing+=("$package")
@@ -73,7 +98,7 @@ else
     if graphical_session; then
         printf 'PASS active %s desktop for current operator\n' "$SESSION_TYPE"
     else
-        printf 'BLOCKED WAITING_FOR_DESKTOP\n'
+        printf 'WAITING_FOR_DESKTOP\n'
     fi
 fi
 for domain in github.com nodejs.org dl.google.com registry.npmjs.org; do
@@ -113,16 +138,33 @@ printf '%s\n' "$mode" > "$STATE/mode.tmp"
 mv -f "$STATE/mode.tmp" "$STATE/mode"
 exec 8>&-
 step packages
+if [[ -n $workstation ]]; then
+    if ! sudo -n true 2>/dev/null; then
+        [[ -t 0 ]] && sudo -v || die 'sudo authorization required'
+    fi
+    available_mb=$(awk '/MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
+    disk_mb=$(df -Pm / "$ROOT" | awk 'NR > 1 && (min == "" || $4 < min) {min=$4} END {print min}')
+    (( available_mb >= 768 && disk_mb >= 4096 )) || die 'Need at least 768 MiB available RAM and 4 GiB free disk'
+    if [[ -n $(dpkg --audit) ]]; then
+        sudo dpkg --configure -a
+    fi
+fi
 if (( ${#missing[@]} )) || { [[ $mode == server ]] && (( chrome )); }; then
-    sudo apt-get update
+    sudo apt-get update -o APT::Update::Error-Mode=any
 fi
 if (( ${#missing[@]} )); then
+    for package in "${missing[@]}"; do
+        apt-cache show "$package" >/dev/null || die "APT package unavailable: $package"
+    done
     sudo apt-get install -y --no-install-recommends "${missing[@]}"
+    if [[ " ${missing[*]} " == *' ubuntu-desktop-minimal '* ]]; then
+        sudo systemctl set-default graphical.target
+    fi
 fi
 if (( chrome )); then
     deb="$ROOT/.runtime/temp/google-chrome.deb"
     curl -fLSs --retry 2 --max-time 300 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$deb"
-    if [[ $mode == desktop ]]; then
+    if [[ $mode == desktop && -z $workstation ]]; then
         chrome_dir=$(mktemp -d "$ROOT/.runtime/tools/google-chrome.XXXXXX")
         dpkg-deb -x "$deb" "$chrome_dir"
         if "$chrome_dir/opt/google/chrome/google-chrome" --version; then
@@ -139,7 +181,11 @@ if (( chrome )); then
     rm -f "$deb"
 fi
 step runtime
-python3 scripts/bootstrap.py --install-only
+if [[ -n $workstation ]]; then
+    python3 scripts/bootstrap.py --install-only --system-python
+else
+    python3 scripts/bootstrap.py --install-only
+fi
 python3 "$DEPLOY/lib/install-codex.py"
 # Generate config and migrate directly. Browser and Codex auth are verified separately.
 "$PY" -c 'from ecommerce_ops import configuration, db, local; local.setup(); db.migrate(); configuration.configure()'
@@ -147,6 +193,25 @@ python3 "$DEPLOY/lib/install-codex.py"
 if [[ $mode == desktop ]]; then
     step shortcuts
     bash "$DEPLOY/desktop/integrate.sh" render
+    if [[ -n $workstation ]]; then
+        step session-configuration
+        configure_gdm "$login_choice"
+        if [[ -n $remote_choice ]]; then
+            printf '%s\n' "$remote_choice" > "$STATE/desktop-sharing"
+        elif [[ ! -e $STATE/desktop-sharing ]]; then
+            touch "$STATE/desktop-sharing"
+        fi
+        step waiting-for-desktop
+        bash "$DEPLOY/desktop/integrate.sh" --install-autostart
+        if [[ -e /run/reboot-required ]]; then
+            printf 'WARN reboot requested by system packages. Resume with bash deploy/ubuntu/bootstrap.sh --resume.\n'
+        fi
+        if ! desktop_environment; then
+            migration_plan
+            printf 'WAITING_FOR_DESKTOP: sign into the local GNOME session to start shared Chrome.\n'
+            exit 0
+        fi
+    fi
     step desktop-ready
     if ! bash "$DEPLOY/start.sh"; then
         desktop_environment || die 'WAITING_FOR_DESKTOP'

@@ -11,3 +11,5 @@
 | systemd 触发重启限制 | 查看 journalctl -u ecommerce-desktop -u ecommerce-browser -u ecommerce-scheduler，修复后执行 systemctl reset-failed，再运行 start.sh |
 
 对外报告仅引用服务状态、错误类型和最少复现场景。任务日志可能含私有运营信息。
+
+Ubuntu Server 安装 GNOME、登录恢复及共享 Profile 快照见 [GNOME 工作站手册](ubuntu-workstation.md)。

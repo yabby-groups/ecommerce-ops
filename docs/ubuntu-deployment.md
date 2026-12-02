@@ -15,3 +15,5 @@ bash deploy/ubuntu/setup.sh --check
 - 两种模式共用项目运行时、Profile、Skills、官方 Chrome DevTools MCP、SQLite、调度与备份。 [运行手册](ubuntu-operations.md)
 
 切换前完成或安全暂停任务，通过原模式 `stop.sh --all` 和 `uninstall.sh --apply` 停止 Chrome 和移除服务入口。再显式运行目标模式部署，核对登录和页面后恢复队列。保留同一 checkout 的业务数据、登录和配置。Google Chrome 的 Linux amd64 发行包与系统沙盒受主机发行版兼容性约束。
+
+Ubuntu Server 安装 GNOME、登录恢复及共享 Profile 快照见 [GNOME 工作站手册](ubuntu-workstation.md)。

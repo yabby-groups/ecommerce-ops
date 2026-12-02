@@ -11,6 +11,10 @@ case "${1:-}" in
         desktop_environment || die 'WAITING_FOR_DESKTOP: run start.sh from the active local desktop'
         timeout 5 dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames >/dev/null ||
             die 'WAITING_FOR_DESKTOP: session bus unavailable'
+        if [[ -f $STATE/desktop-sharing && ${XDG_CURRENT_DESKTOP:-} == *GNOME* ]]; then
+            source "$DEPLOY/lib/gnome.sh"
+            desktop_preferences "$(cat "$STATE/desktop-sharing")"
+        fi
         mkdir -p "$STATE/desktop-config" "$STATE/desktop-data"
         browser_unit=$(desktop_unit browser)
         worker_unit=$(desktop_unit scheduler)
@@ -18,6 +22,7 @@ case "${1:-}" in
             runtime check-profile-idle
             systemd-run --user --collect --unit="$browser_unit" \
                 --property=Restart=on-failure --property=RestartSec=10 \
+                --property=StartLimitIntervalSec=10min --property=StartLimitBurst=5 \
                 --property=KillMode=mixed --property=TimeoutStopSec=25 \
                 --property=PartOf=graphical-session.target --property=UMask=0077 \
                 --working-directory="$ROOT" --setenv="XDG_SESSION_ID=$SESSION_ID" \
@@ -33,6 +38,7 @@ case "${1:-}" in
         if ! systemctl --user is-active --quiet "$worker_unit.service"; then
             systemd-run --user --collect --unit="$worker_unit" \
                 --property="PartOf=$browser_unit.service" --property=Restart=on-failure --property=RestartSec=15 \
+                --property=StartLimitIntervalSec=10min --property=StartLimitBurst=5 \
                 --property=KillMode=mixed --property=TimeoutStopSec=45 --property=UMask=0077 \
                 --property="EnvironmentFile=-$STATE/host.env" --working-directory="$ROOT" \
                 --setenv="ECOMMERCE_OPS_DESKTOP=$SESSION_TYPE" --setenv="XDG_SESSION_ID=$SESSION_ID" \
@@ -44,6 +50,9 @@ case "${1:-}" in
                 --timer-property=Persistent=true --timer-property="PartOf=$browser_unit.service" \
                 --property=UMask=0077 --property="EnvironmentFile=-$STATE/host.env" \
                 --working-directory="$ROOT" "$PY" -m ecommerce_ops.host backup
+        fi
+        if [[ -f $STATE/desktop-sharing ]]; then
+            printf '%s\n' complete > "$STATE/stage"
         fi ;;
     activate)
         desktop_environment || die 'WAITING_FOR_DESKTOP'

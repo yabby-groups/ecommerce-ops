@@ -98,7 +98,12 @@ def main():
     for key in ("TMP", "TEMP", "TMPDIR"):
         env[key] = str(RUNTIME / "temp")
     uv = uv_install()
-    subprocess.run([uv, "sync", "--locked", "--python", PYTHON_VERSION, "--no-install-project"],
+    python = PYTHON_VERSION
+    if sys.argv[1:] == ["--install-only", "--system-python"]:
+        if not (3, 11) <= sys.version_info[:2] < (3, 15):
+            raise RuntimeError("System Python is outside the supported project range")
+        python = sys.executable
+    subprocess.run([uv, "sync", "--locked", "--python", python, "--no-install-project"],
                    env=env, check=True)
     node, npm = node_install()
     if subprocess.check_output([node, "--version"], text=True, env=env).strip() != f"v{NODE_VERSION}":
@@ -111,7 +116,7 @@ def main():
                        env=env, check=True)
         stamp.write_text(digest)
     (RUNTIME / "tools/node-path").write_text(node.relative_to(ROOT).as_posix(), encoding="utf-8")
-    if sys.argv[1:] == ["--install-only"]:
+    if sys.argv[1:] in (["--install-only"], ["--install-only", "--system-python"]):
         return 0
     python = ROOT / (".venv/Scripts/python.exe" if WINDOWS else ".venv/bin/python")
     return subprocess.call([python, "-m", "ecommerce_ops", *(sys.argv[1:] or ["init"])], env=env)

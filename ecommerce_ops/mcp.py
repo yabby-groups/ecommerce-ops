@@ -71,6 +71,7 @@ def serve(profile, attached=False):
     else:
         scope = ScheduledScope(scope_path) if scope_path else None
         url, _ = browser.endpoint(profile)
+        instance = browser.identity(profile)[2]
         connection = ["--browserUrl", url]
     child = subprocess.Popen(
         [node(), ENTRY, *connection, "--no-usage-statistics",
@@ -127,7 +128,8 @@ def serve(profile, attached=False):
                         reason = "Browser is paused for human handoff"
                     elif not attached:
                         try:
-                            if browser.endpoint(profile)[0] != url:
+                            if (browser.endpoint(profile)[0] != url
+                                    or browser.identity(profile)[2] != instance):
                                 reason = "Browser endpoint changed. Restart the Codex session."
                         except (ValueError, RuntimeError, OSError):
                             reason = "Cannot verify original browser. See prompts/RECOVERY.md."

@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
+if [[ ${1:-} == --json ]]; then
+    shift
+    report=$(mktemp)
+    trap 'rm -f "$report"' EXIT
+    exit_status=0
+    bash "$DEPLOY/doctor.sh" "$@" > "$report" 2>&1 || exit_status=$?
+    python3 "$DEPLOY/lib/doctor-report.py" "$report"
+    exit "$exit_status"
+fi
 host
 mode=${1:-$(deployment_mode)}
 [[ $mode == desktop || $mode == server ]] || die 'Unknown deployment mode'
@@ -10,7 +19,7 @@ check() {
     if "$@" >/dev/null 2>&1; then
         printf 'PASS %s\n' "$label"
     else
-        printf 'BLOCKED %s\n' "$label"
+        printf 'FAIL %s\n' "$label"
         result=2
     fi
 }
@@ -25,7 +34,7 @@ if [[ $mode == desktop ]]; then
             --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames
         check 'graphical session unlocked' test "$(loginctl show-session "$SESSION_ID" -p LockedHint --value)" = no
     else
-        printf 'BLOCKED WAITING_FOR_DESKTOP\n'
+        printf 'WAITING_FOR_DESKTOP no active local graphical session\n'
         result=2
     fi
     check 'desktop Chrome service' systemctl --user is-active --quiet "$(desktop_unit browser).service"
@@ -45,9 +54,23 @@ if [[ $mode == desktop ]]; then
     if [[ -f $STATE/autostart && -f $(cat "$STATE/autostart") ]]; then
         printf 'PASS project XDG login autostart entry exists; UNKNOWN actual login recovery\n'
     else
-        printf 'BLOCKED automatic launch at login; manual start available\n'
+        printf 'FAIL automatic launch at login; manual start available\n'
     fi
-    printf 'BLOCKED graphical operation before desktop login\n'
+    if graphical_session; then
+        socket="/run/user/$(id -u)/bus"
+        if keyring=$(timeout 5 busctl --address="unix:path=$socket" get-property \
+            org.freedesktop.secrets /org/freedesktop/secrets/collection/login \
+            org.freedesktop.Secret.Collection Locked 2>/dev/null); then
+            case "$keyring" in
+                'b false') printf 'PASS login keyring reports unlocked\n' ;;
+                'b true') printf 'WAITING_FOR_HUMAN unlock the GNOME login keyring\n' ;;
+            esac
+        else
+            printf 'UNKNOWN GNOME login keyring lock status\n'
+        fi
+    else
+        printf 'UNKNOWN GNOME login keyring until desktop login\n'
+    fi
     if command -v gsettings >/dev/null && desktop_environment; then
         for setting in 'org.gnome.desktop.session idle-delay' 'org.gnome.desktop.screensaver lock-enabled' \
             'org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type' \
@@ -87,7 +110,7 @@ if [[ -x $PY ]]; then
     if chrome=$("$PY" -c 'from ecommerce_ops import browser; print(browser.chrome_path())' 2>/dev/null); then
         printf 'PASS Chrome executable %s\n' "${chrome/#$ROOT/<project>}"
     else
-        printf 'BLOCKED compatible Chrome executable\n'
+        printf 'FAIL compatible Chrome executable\n'
         result=2
     fi
     check 'owned Chrome process, project Profile and loopback DevTools port' \
@@ -96,20 +119,30 @@ if [[ -x $PY ]]; then
     if status=$(runtime diagnostic 2>/dev/null); then
         printf 'PASS project task and handoff state %s\n' "$status"
     else
-        printf 'BLOCKED read project tasks and handoff state\n'
+        printf 'FAIL read project tasks and handoff state\n'
         result=2
     fi
     check 'project runtime paths and MCP configuration' "$PY" -m ecommerce_ops.host check-isolation
 else
-    printf 'BLOCKED project Python and runtime\n'
+    printf 'FAIL project Python and runtime\n'
     result=2
 fi
 if version=$(timeout 15 bash "$DEPLOY/agent.sh" --version 2>/dev/null) && [[ $version =~ ^codex-cli\ [0-9a-zA-Z.-]+$ ]]; then
     printf 'PASS %s\n' "$version"
 else
-    printf 'BLOCKED project Codex version\n'
+    printf 'FAIL project Codex version\n'
     result=2
 fi
-check 'project Codex authentication' timeout 15 bash "$DEPLOY/agent.sh" login status
+if timeout 15 bash "$DEPLOY/agent.sh" login status >/dev/null 2>&1; then
+    printf 'PASS project Codex authentication\n'
+else
+    printf 'WAITING_FOR_HUMAN project Codex authentication\n'
+fi
+printf 'PASS memory and disk observations %s\n' "$(free -m | awk '/^Mem:/ {printf "available_ram_mb=%s ", $7}'; df -Pm "$ROOT" | awk 'NR==2 {printf "available_disk_mb=%s", $4}')"
+check 'project skills present' test -f "$ROOT/.agents/skills/system-init/SKILL.md"
+check 'runtime directory owner' test -O "$ROOT/.runtime"
+if [[ -f /run/reboot-required ]]; then
+    printf 'WARN system packages request a reboot\n'
+fi
 printf 'UNKNOWN actual Codex MCP use, manual and remote handoff, logout and reboot until observed\n'
 exit "$result"

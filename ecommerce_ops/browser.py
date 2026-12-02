@@ -39,6 +39,22 @@ def paths(name):
     return RUN / "browser/profiles" / name, RUN / "browser" / f"{name}.json"
 
 
+def debug_port():
+    setting = RUN / "browser" / "debug-port"
+    port = int(setting.read_text(encoding="utf-8").strip()) if setting.exists() else 0
+    if not 0 <= port <= 65535:
+        raise ValueError("Debug port must be between 0 and 65535")
+    return port
+
+
+def uses_profile(process, profile):
+    try:
+        argument = f"--user-data-dir={profile}"
+        return argument in process.cmdline()
+    except (psutil.Error, OSError):
+        return False
+
+
 def owned(process, profile, binary):
     try:
         # Google Stable launches the actual ELF binary beside its shell wrapper.
@@ -47,7 +63,7 @@ def owned(process, profile, binary):
             executable = binary
         return (Path(process.exe()).resolve() == executable
                 and f"--user-data-dir={profile}" in process.cmdline()
-                and "--remote-debugging-port=0" in process.cmdline())
+                and f"--remote-debugging-port={debug_port()}" in process.cmdline())
     except (psutil.Error, OSError):
         return False
 
@@ -68,8 +84,10 @@ def identity(name="default"):
 
 def endpoint(name="default"):
     process, profile, _ = identity(name)
-    lines = (profile / "DevToolsActivePort").read_text().splitlines()
-    port = int(lines[0])
+    port = debug_port()
+    lines = [] if port else (profile / "DevToolsActivePort").read_text().splitlines()
+    if not port:
+        port = int(lines[0])
     if not 1 <= port <= 65535:
         raise RuntimeError("Invalid DevTools port")
     listeners = [c.laddr.ip for c in process.net_connections()
@@ -80,13 +98,14 @@ def endpoint(name="default"):
     with HTTP.open(url + "/json/version", timeout=2) as response:
         info = json.load(response)
     if (not info.get("Browser", "").startswith("Chrome/")
-            or info.get("webSocketDebuggerUrl") != f"ws://127.0.0.1:{port}{lines[1]}"):
+            or not info.get("webSocketDebuggerUrl", "").startswith(f"ws://127.0.0.1:{port}/devtools/browser/")
+            or (lines and info["webSocketDebuggerUrl"] != f"ws://127.0.0.1:{port}{lines[1]}")):
         raise RuntimeError("Chrome version or DevTools endpoint identity mismatch")
     return url, info["Browser"]
 
 
 def arguments(binary, profile):
-    options = [str(binary), f"--user-data-dir={profile}", "--remote-debugging-port=0",
+    options = [str(binary), f"--user-data-dir={profile}", f"--remote-debugging-port={debug_port()}",
                "--remote-debugging-address=127.0.0.1", "--no-first-run", "--no-default-browser-check"]
     if os.getenv("ECOMMERCE_OPS_PERSISTENT_X11") == "1":
         return options + ["--ozone-platform=x11", "--restore-last-session"]
@@ -110,6 +129,16 @@ def _start(name):
     if running:
         process = running[0]
     else:
+        if any(uses_profile(p, profile) for p in psutil.process_iter()):
+            raise RuntimeError("Profile already in use by another browser invocation")
+        if port := debug_port():
+            import socket
+
+            with socket.socket() as probe:
+                try:
+                    probe.bind(("127.0.0.1", port))
+                except OSError as exc:
+                    raise RuntimeError(f"Chrome debugging port {port} is already in use") from exc
         if sys.platform.startswith("linux") and not (os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")):
             raise RuntimeError("Linux graphical desktop is required")
         (profile / "DevToolsActivePort").unlink(missing_ok=True)
@@ -156,3 +185,11 @@ def paused(name):
 def status(name):
     url, version = endpoint(name)
     return {"profile": name, "url": url, "version": version, "paused": paused(name)}
+
+
+def connect(name):
+    return status(name)
+
+
+def doctor(name):
+    return status(name)

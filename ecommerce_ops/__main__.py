@@ -101,6 +101,10 @@ def main():
     elif args.command == "browser":
         if args.action in {"discover", "migrate", "login-check"}:
             result = browser_migration.run(args)
+        elif args.action in {"backup", "restore"}:
+            from . import browser_backup
+
+            result = browser_backup.transfer(args.profile, getattr(args, "snapshot", None))
         elif args.action in {"pause", "resume"}:
             browser.handoff(args.profile, args.action == "pause")
         elif args.action == "restart":

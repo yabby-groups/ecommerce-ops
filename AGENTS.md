@@ -23,3 +23,7 @@
 先确认来源和目标 Profile，接管前排空在途任务。现有 Chrome 接入使用官方 `autoConnect`，
 人工明确授权窗口、进程和页面范围。Google 登录、设备验证及 Chrome 密码管理交人工。
 只导入明确挑选的非敏感资料。用实际店铺页面记录登录状态，缺少证据时保留 `UNKNOWN`。
+
+Ubuntu Server 转 GNOME 工作站用 `bash deploy/ubuntu/bootstrap.sh`。它调用现有
+`setup.sh`，复用 Desktop 模式和运营 Profile。通过 `doctor.sh --json` 检查实际状态。
+图形会话缺失时记录 WAITING_FOR_DESKTOP。自动登录及 GNOME 桌面共享按操作员选择配置。

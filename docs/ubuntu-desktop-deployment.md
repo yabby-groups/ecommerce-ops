@@ -62,3 +62,5 @@ bash deploy/ubuntu/acceptance-desktop.sh
 | 平台回归 | 在 Server 跑独立验收，macOS 和 Windows 跑原 bootstrap 和本地 MCP 验收。 |
 
 用 PASS、FAIL、BLOCKED、UNKNOWN 记录结果。不写入认证信息、个人资料、完整业务 URL 或诊断页面内容。
+
+Ubuntu Server 安装 GNOME、登录恢复及共享 Profile 快照见 [GNOME 工作站手册](ubuntu-workstation.md)。

@@ -87,3 +87,5 @@ python -m ecommerce_ops browser login-check --store STORE --entry https://exampl
 平台入口须在本地平台接入配置登记。仅传入店铺和入口会列出当前 URL 与登记入口完全一致的 CDP 标签页 ID。处理跨域跳转时，先在跳转前记录 ID，或通过 Chrome 的调试界面核对同一个标签页。状态可选 `LOGGED_IN`、`LOGIN_REQUIRED`、`VERIFICATION_REQUIRED`、`ACCESS_DENIED`、`UNKNOWN`。记录只使用实际观察结果，权限仅填写实际验证项。允许人工或已获授权的 Codex 在看过实际页面后记录。未观察的店铺显示 `UNKNOWN`。登录、设备验证和访问拒绝汇总到 `WAITING_FOR_HUMAN`，影响相关店铺的定时派发。人工核对正常后重新记录，再按现有队列规则恢复任务。
 
 用 `browser migrate status` 查看项目内报告。完成后重新核对页面与 Profile，执行 `browser resume` 或对应队列 release 和 continue，使用当前 Codex 项目的 `list_pages` 核对 MCP。在实际运营窗口与人工确认同一浏览器。导入文件和迁移报告均留在 `.runtime/browser/`，由 Git 忽略。完整 Profile 和认证数据不属于业务备份。
+
+Ubuntu Server 安装 GNOME、登录恢复及共享 Profile 快照见 [GNOME 工作站手册](ubuntu-workstation.md)。

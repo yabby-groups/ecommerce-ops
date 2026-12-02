@@ -40,3 +40,18 @@ Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可�
 `browser migrate plan` 规划 macOS、Windows 或 Ubuntu 来源。支持 Chrome 官方账号同步、
 离线收藏夹和标签页清单导入，以及经授权的本机 Chrome 接入。
 Ubuntu 安装可选择 `--migration-plan SOURCE MODE`。[浏览器迁移手册](docs/browser-migration.md)
+
+### Ubuntu Server 转 GNOME 工作站
+
+在 Ubuntu 26.04 LTS amd64 上用有 sudo 权限的普通运营用户运行，Codex 可由部署入口安装。
+
+```bash
+git clone git@github.com:yabby-groups/ecommerce-ops.git
+cd ecommerce-ops
+bash deploy/ubuntu/bootstrap.sh --dry-run
+bash deploy/ubuntu/bootstrap.sh
+bash deploy/ubuntu/doctor.sh --json
+```
+
+运行 `bash deploy/ubuntu/bootstrap.sh --help` 查看恢复、自动登录及远程桌面选项。
+使用 [GNOME 工作站部署与恢复手册](docs/ubuntu-workstation.md) 完成首次图形登录和同一窗口验收。
