@@ -1,6 +1,4 @@
 import argparse
-import json
-import os
 from pathlib import Path
 import tempfile
 import time
@@ -8,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from ecommerce_ops import db, host_backup, local, scheduler
-from ecommerce_ops.mcp import ScheduledScope
+from ecommerce_ops.broker import Broker
 
 
 class HostTests(unittest.TestCase):
@@ -57,31 +55,18 @@ class HostTests(unittest.TestCase):
             self.assertEqual((task["state"], task["attempts"]), ("PENDING", 0))
             self.assertGreater(task["due"], time.time() + 280)
 
-    def test_mcp_scope(self):
-        path = self.root / "scope.json"
-        receipt = self.root / "receipt.json"
-        path.write_text(json.dumps({"url": "https://example.invalid/", "target": "cdp-id",
-                                    "calls": 5, "receipt": str(receipt)}))
-        scope = ScheduledScope(path)
-        result = {"result": {"structuredContent": {"pages": [
-            {"url": "https://example.invalid/", "id": 3}, {"url": "https://other.invalid/", "id": 4}]}}}
-        scope.response(result, "list_pages")
-        self.assertEqual(scope.pages, {3})
-        with patch.object(scheduler, "page_target", return_value="cdp-id"):
-            self.assertIsNotNone(scope.check({"params": {"name": "click"}}))
-            self.assertIsNotNone(scope.check({"params": {"name": "take_snapshot", "arguments": {"pageId": 4}}}))
-            self.assertIsNone(scope.check({"params": {"name": "take_snapshot", "arguments": {"pageId": 3}}}))
-        scope.response({"result": {"structuredContent": {"snapshot": {"id": 1}}}}, "take_snapshot")
-        self.assertEqual(json.loads(receipt.read_text()), {"snapshots": 1})
-
-    def test_desktop_scope_blocks_calls_after_session_locks(self):
-        path = self.root / "scope.json"
-        path.write_text(json.dumps({"calls": 2}))
-        scope = ScheduledScope(path)
-        with patch.dict(os.environ, {"ECOMMERCE_OPS_DESKTOP": "wayland"}), patch.object(
-                scheduler, "desktop_session", return_value=False):
-            self.assertIn("locked", scope.check({"params": {"name": "list_pages"}}))
-        self.assertEqual(scope.calls, 2)
+    def test_scheduled_broker_scope(self):
+        broker = Broker("default", None)
+        scope = {"task": "task", "store": "store", "target": "target", "calls": 2}
+        session = broker.execute({"action": "register", "name": "scheduler", "scope": scope})["session"]
+        with patch.object(broker, "refresh", return_value={}):
+            with self.assertRaisesRegex(ValueError, "scope"):
+                broker.call(session, broker.clients[session], "new_page", {})
+            for _ in range(2):
+                result = broker.call(session, broker.clients[session], "list_pages", {})
+                self.assertEqual(result["structuredContent"], {"pages": []})
+            with self.assertRaisesRegex(ValueError, "budget"):
+                broker.call(session, broker.clients[session], "list_pages", {})
 
     def test_business_backup_and_retention(self):
         asset = self.root / "workspace/assets/item.txt"

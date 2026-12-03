@@ -170,6 +170,15 @@ def stop(name):
 
 
 def handoff(name, paused):
+    from . import broker
+
+    if broker.record(name, True).exists():
+        broker.rpc(name, "pause" if paused else "resume")
+    else:
+        write_handoff(name, paused)
+
+
+def write_handoff(name, paused):
     with lock(f"browser-{name}"):
         paths(name)
         save(RUN / "browser" / f"{name}.handoff.json",

@@ -9,9 +9,9 @@
 <script>
 const input = document.querySelector('#sample');
 const result = document.querySelector('#result');
-input.value = result.textContent = localStorage.getItem('sample') || '';
+input.value = result.textContent = localStorage.getItem(location.pathname) || '';
 document.querySelector('#save').onclick = () => {
-  localStorage.setItem('sample', input.value);
+  localStorage.setItem(location.pathname, input.value);
   result.textContent = input.value;
 };
 </script>

@@ -12,7 +12,7 @@ import time
 
 import psutil
 
-from . import browser, configuration, db, host_backup, scheduler
+from . import broker, browser, configuration, db, host_backup, scheduler
 from .local import ROOT, RUN, lock, setup
 
 
@@ -71,7 +71,12 @@ def status():
         del chrome["url"]
     except (OSError, RuntimeError, ValueError, IndexError):
         chrome = {"state": "BLOCKED"}
+    try:
+        broker_status = broker.rpc("default", "status")
+    except (OSError, ValueError):
+        broker_status = {"state": "BLOCKED"}
     return {
+        "broker": broker_status,
         "project": str(ROOT), "chrome": chrome, "devtools_mcp": "UNKNOWN until an actual MCP call",
         "codex_authenticated": scheduler.auth_ready(), "dispatch_paused": scheduler.PAUSE.exists(),
         "human_takeover": browser.paused("default"), "tasks": counts, "running_task_ids": current, "recent": recent,

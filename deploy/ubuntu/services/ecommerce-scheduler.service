@@ -1,7 +1,7 @@
 [Unit]
 Description=Ecommerce SQLite scheduler
-Wants=ecommerce-browser.service
-After=ecommerce-browser.service
+Wants=ecommerce-broker.service
+After=ecommerce-broker.service
 PartOf=ecommerce-browser.service
 StartLimitIntervalSec=10min
 StartLimitBurst=5

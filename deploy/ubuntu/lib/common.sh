@@ -6,7 +6,7 @@ ROOT="$(cd -- "$DEPLOY/../.." && pwd -P)"
 cd "$ROOT"
 STATE="$ROOT/.runtime/host"
 PY="$ROOT/.venv/bin/python"
-UNITS=(ecommerce-desktop.service ecommerce-browser.service ecommerce-scheduler.service ecommerce-backup.service ecommerce-backup.timer)
+UNITS=(ecommerce-desktop.service ecommerce-browser.service ecommerce-broker.service ecommerce-scheduler.service ecommerce-backup.service ecommerce-backup.timer)
 die() { printf 'BLOCKED %s\n' "$*" >&2; exit 2; }
 host() {
     [[ $(uname -s) == Linux && -r /etc/os-release ]] || die 'Requires Ubuntu 26.04 LTS'

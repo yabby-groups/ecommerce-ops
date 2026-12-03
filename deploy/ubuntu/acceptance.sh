@@ -8,6 +8,6 @@ runtime queue handoff
 bash "$DEPLOY/stop.sh"
 runtime queue release
 # Retain the dispatch pause until an operator has recorded the visual checks.
-timeout 120 "$PY" -m scripts.smoke
+timeout 120 "$PY" -m scripts.smoke --probe
 bash "$DEPLOY/start.sh"
-printf 'Review .runtime/logs/mcp-smoke.json and complete the remote, Codex and reboot checks in docs/ubuntu-acceptance.md\n'
+printf 'Run the separate broker fixture suite and complete the remote, Codex and reboot checks in docs/ubuntu-acceptance.md\n'

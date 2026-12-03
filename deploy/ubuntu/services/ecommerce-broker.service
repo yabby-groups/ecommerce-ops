@@ -1,0 +1,19 @@
+[Unit]
+Description=Ecommerce Chrome Browser Broker
+Requires=ecommerce-browser.service
+After=ecommerce-browser.service
+PartOf=ecommerce-browser.service
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+ExecStart=@ROOT@/.venv/bin/python -m ecommerce_ops.broker serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

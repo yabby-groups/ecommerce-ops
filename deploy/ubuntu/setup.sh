@@ -255,14 +255,14 @@ for unit in "${UNITS[@]}"; do
     sudo install -o root -g root -m 0644 "$STATE/$unit" "/etc/systemd/system/$unit"
 done
 sudo systemctl daemon-reload
-sudo systemctl enable --now ecommerce-desktop.service ecommerce-browser.service ecommerce-scheduler.service ecommerce-backup.timer
+sudo systemctl enable --now ecommerce-desktop.service ecommerce-browser.service ecommerce-broker.service ecommerce-scheduler.service ecommerce-backup.timer
 step readiness
 timeout 60 bash -c '
     until "$1" -c "from ecommerce_ops import browser; browser.endpoint()" >/dev/null 2>&1; do
         sleep 1
     done
 ' _ "$PY"
-for unit in ecommerce-desktop.service ecommerce-browser.service ecommerce-scheduler.service ecommerce-backup.timer; do
+for unit in ecommerce-desktop.service ecommerce-browser.service ecommerce-broker.service ecommerce-scheduler.service ecommerce-backup.timer; do
     systemctl is-active --quiet "$unit"
 done
 migration_plan

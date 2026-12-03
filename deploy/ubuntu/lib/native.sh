@@ -18,6 +18,7 @@ case "${1:-}" in
         mkdir -p "$STATE/desktop-config" "$STATE/desktop-data"
         browser_unit=$(desktop_unit browser)
         worker_unit=$(desktop_unit scheduler)
+        broker_unit=$(desktop_unit broker)
         if ! systemctl --user is-active --quiet "$browser_unit.service"; then
             runtime check-profile-idle
             systemd-run --user --collect --unit="$browser_unit" \
@@ -35,6 +36,13 @@ case "${1:-}" in
         fi
         timeout 45 bash -c 'until "$1" -c "from ecommerce_ops import browser; browser.endpoint()" 2>/dev/null; do sleep 1; done' _ "$PY" ||
             die 'Desktop Chrome startup failed. Inspect the project Chrome log and desktop service journal.'
+        if ! systemctl --user is-active --quiet "$broker_unit.service"; then
+            systemd-run --user --collect --unit="$broker_unit" \
+                --property="PartOf=$browser_unit.service" --property=Restart=on-failure --property=RestartSec=5 \
+                --property=UMask=0077 --working-directory="$ROOT" \
+                --setenv="ECOMMERCE_OPS_DESKTOP=$SESSION_TYPE" --setenv="XDG_SESSION_ID=$SESSION_ID" \
+                "$PY" -m ecommerce_ops.broker serve
+        fi
         if ! systemctl --user is-active --quiet "$worker_unit.service"; then
             systemd-run --user --collect --unit="$worker_unit" \
                 --property="PartOf=$browser_unit.service" --property=Restart=on-failure --property=RestartSec=15 \

@@ -8,7 +8,7 @@ mode=$(deployment_mode)
 revision=$(git rev-parse --verify --end-of-options "$2^{commit}")
 previous=$(git rev-parse HEAD)
 runtime queue pause
-bash "$DEPLOY/stop.sh"
+bash "$DEPLOY/stop.sh" --all
 runtime queue list
 if [[ $mode == server ]]; then
     sudo systemctl start ecommerce-backup.service

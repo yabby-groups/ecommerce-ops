@@ -122,7 +122,7 @@ if [[ -x $PY ]]; then
     if (( ! waiting )); then
         check 'owned Chrome process, project Profile and loopback DevTools port' \
         "$PY" -c 'from ecommerce_ops import browser; browser.endpoint()'
-    check 'official MCP list_pages against owned Chrome (requires an idle MCP session)' timeout 25 "$PY" -m scripts.smoke --probe
+    check 'broker MCP list_pages against owned Chrome' timeout 25 "$PY" -m scripts.smoke --probe
     fi
     if status=$(runtime diagnostic 2>/dev/null); then
         printf 'PASS project task and handoff state %s\n' "$status"
