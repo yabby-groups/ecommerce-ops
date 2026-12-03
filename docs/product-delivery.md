@@ -8,7 +8,7 @@
 | --- | --- |
 | TOOL_READY | 部分验证。已有 Ubuntu 上 Chrome Profile、agent-browser、官方 Codex 执行组件、非交互模型及原生岗位证据。 |
 | INTERACTIVE_READY | 待真人联合验收。检查时 GNOME 已锁定。 |
-| BACKGROUND_READY | 部分验证。已有独立系统 timer 和真实模型持久化证据。正式 timer 启用、重启、到期补跑和正式目录续做需现场复验。 |
+| BACKGROUND_READY | 部分验证。已有独立系统 timer 和真实模型持久化证据。正式检出已验证按需、空库休眠、暂停恢复和简报去重。timer 启用、重启补跑和续做待复验。 |
 | ENTERPRISE_CONNECTED | UNKNOWN。待导入真实企业资料并确认目标。 |
 | STORE_CONNECTED | UNKNOWN。待操作员登录并核对真实店铺。 |
 | LIVE_OPERATIONS_VERIFIED | UNKNOWN。待真实业务成果及跟进证据。 |
@@ -25,3 +25,9 @@
 6. 以不接触外部平台的一次性简报核对按需记录、重复提交、暂停和恢复。操作员明确启用 timer 后，在维护窗口重启主机，核对开机启用、到期补跑、同周期去重和读取前一轮结果。记录时间、签收人、运行回执和实际退出状态。
 
 模型按供应商支持配置。只有实际调用证据才记录不同模型，当前可沿用父会话模型。根据证据补填状态并记录待复核项。 [持续运营](continuous-operations.md)
+
+## 2026-12-03 正式路径验证
+
+Ubuntu 正式路径 `/home/ubuntu/ecommerce-ops-production` 检出执行版本 `3111872b70c0d4f6e76676d91b1b1273dcf8a5de`。原检出有未提交的修改，保留原目录和 Profile。首次下载 uv 归档停滞后，复用现有同版本工具与缓存继续安装。SQLite 初始化、数据库与备份完整性检查、28 项回归测试及菜单文件校验通过。桌面启动留待本地 GNOME 操作。
+
+系统单元安装成功，日、周 timer 为 disabled。手动启动日服务返回 IDLE。暂停后按需服务返回 PAUSED。恢复后按需服务实际调用 Codex 0.173.0，约 59 秒写出 `.runtime/operations/on-demand.HYJEdRRL/result.md`，确认读取 daily-operations。重复运行返回 ALREADY_COMPLETED。该简报仅用于技术验证。新主机冷下载、现场桌面、实际重启补跑和全量升级回滚仍待验证。
