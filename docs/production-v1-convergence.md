@@ -26,3 +26,9 @@ main 及本地跟踪的 `005.sql` SHA-256 均为 `f603a598920eec69246004dbe96189
 - 真实市场研究、商品运营、外贸开发、内容营销、客户跟进和经营复盘保持 UNKNOWN。历史案例保留原证据。
 - 企业接入补齐当前经营目标、正在销售的商品或供应链资料、目标市场、在途任务和已授权店铺。可将 Excel、CSV、PDF、Word、图片及现有目录放入本地工作区并告知位置。由 company-onboarding 查重后明确缺项。
 - 现场操作按 [持续运营手册](continuous-operations.md) 集中执行。通过核心工具验收后再合并默认分支并切换 Ubuntu 默认浏览器路径。
+
+## Ubuntu 隔离复测
+
+2026-12-03 校验官方执行组件归档后，系统定时器以普通运营用户非交互运行按需入口。无简报时读取企业验收说明、daily-operations、SQLite 和前两轮回执，93.430 秒后生成 `.runtime/operations/on-demand.ijUt2JoL/result.md`。回执记录 SQLite 无到期、在途及可续任务。该次记录 112177 输入 token（含 67968 缓存）和 1193 输出 token。逻辑复测覆盖无输入休眠、BLOCKED 后重试、日周周期去重、一次性补充简报、暂停和互斥。
+
+Codex CLI 0.173.0 启用 `multi_agent_v2` 后，原生 `data-analyst` 和 `operations-reviewer` 实际分别读取 weekly-review 和 operations-learning 并返回了可核对的条款。父会话配置为 `gpt-6.2-sol`，岗位继续继承父模型。各岗位独立模型调用证据和双岗位 Chrome 联合验收仍待补齐。Ubuntu 正式检出有本地修改，验收在独立目录完成。
