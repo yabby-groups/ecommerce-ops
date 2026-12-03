@@ -1,0 +1,43 @@
+[manager]
+goal = "Plan and coordinate evidence-backed business work"
+skills = ["daily-operations", "weekly-review"]
+
+[market]
+goal = "Assess market and competitor evidence"
+skills = ["market-research", "competitor-analysis"]
+
+[ecommerce]
+goal = "Maintain product information and prepare listing drafts"
+skills = ["product-master", "product-listing"]
+
+[foreign-trade]
+goal = "Assess sourced inquiries and prepare trade drafts"
+skills = ["foreign-trade", "cross-border-commerce"]
+
+[sales]
+goal = "Qualify verified companies and plan follow-up"
+skills = ["social-growth", "foreign-trade"]
+
+[content]
+goal = "Prepare content drafts from sourced product facts"
+skills = ["content-commerce", "product-content"]
+
+[customer-service]
+goal = "Triage operator-supplied customer issues and prepare replies"
+skills = ["customer-service"]
+
+[supply-chain]
+goal = "Evaluate sourcing and inventory risks"
+skills = ["supplier-sourcing", "inventory-manager"]
+
+[analyst]
+goal = "Analyze sourced metrics and report missing data"
+skills = ["store-analytics", "pricing-analysis"]
+
+[reviewer]
+goal = "Independently review prerequisite outputs against evidence and instructions"
+skills = ["weekly-review"]
+
+[learning]
+goal = "Draft improvements using observed outcomes and corrections"
+skills = ["operations-learning"]
