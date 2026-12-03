@@ -38,7 +38,9 @@ fi
 
 date -u +%FT%TZ > "$run/started"
 codex=.runtime/bin/codex
-if timeout --kill-after=10s 10m "$codex" -a never exec --sandbox read-only --ephemeral --json \
+# Use the operator's Bash startup environment, as the desktop launcher does.
+if timeout --kill-after=10s 10m bash -ic 'exec "$@"' operations-codex \
+    "$codex" -a never exec --sandbox read-only --ephemeral --json \
     --output-last-message "$run/result.md" -- \
     "Follow the project Skill for $mode operations. Use the prepared brief on stdin and its cited local evidence. Produce an operations plan, review, or local draft in your final response. Leave outbound actions and changes to business records for the interactive workflow." \
     < "$run/request.md" > "$run/events.jsonl" 2> "$run/stderr.log" 9>&-; then
