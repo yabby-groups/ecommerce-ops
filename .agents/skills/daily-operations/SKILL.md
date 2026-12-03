@@ -10,3 +10,5 @@ description: 开始正常运营、查看今日计划、续做昨日任务、列�
 5. 交互式运行按权限更新工作区和已有业务记录。后台把检查点和待人工事项写进最终回执，由入口保存。保存来源、变更、可交付成果、待审批事项及下一步的负责人和日期。按 knowledge/templates/task.md 记录起止、模型用量、人工与浏览器耗时，无法测量写 UNKNOWN。把可复用且经过核验的经验交给 operations-learning。
 
 用户要求暂停或恢复时，在 GNOME 使用 Ecommerce Pause 或 Ecommerce Resume。在 Ubuntu Server 使用持续运营手册中的暂停文件。汇报排程实际状态，恢复沿用已有启用设置。企业还在首次接入时加载 first-use。
+
+后台以入口列出的任务 ID、到期跟进或明确简报为范围。仅加载适用 Skill 和引用的证据，不扫描全量工作区。使用 SQL、Python 或业务 CLI 完成确定性计算。需要续做时返回 CONTINUE 和下一执行日期，回执记录已完成步骤、原任务 ID、剩余工作及证据。等待人工时返回 WAITING_FOR_HUMAN，写清操作人、所需动作和重新启动条件。

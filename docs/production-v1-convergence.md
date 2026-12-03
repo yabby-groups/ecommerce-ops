@@ -32,3 +32,20 @@ main 及本地跟踪的 `005.sql` SHA-256 均为 `f603a598920eec69246004dbe96189
 2026-12-03 校验官方执行组件归档后，系统定时器以普通运营用户非交互运行按需入口。无简报时读取企业验收说明、daily-operations、SQLite 和前两轮回执，93.430 秒后生成 `.runtime/operations/on-demand.ijUt2JoL/result.md`。回执记录 SQLite 无到期、在途及可续任务。该次记录 112177 输入 token（含 67968 缓存）和 1193 输出 token。逻辑复测覆盖无输入休眠、BLOCKED 后重试、日周周期去重、一次性补充简报、暂停和互斥。
 
 Codex CLI 0.173.0 启用 `multi_agent_v2` 后，原生 `data-analyst` 和 `operations-reviewer` 实际分别读取 weekly-review 和 operations-learning 并返回了可核对的条款。父会话配置为 `gpt-6.2-sol`，岗位继续继承父模型。各岗位独立模型调用证据和双岗位 Chrome 联合验收仍待补齐。Ubuntu 正式检出有本地修改，验收在独立目录完成。
+
+## 自主运营效率复测
+
+Ubuntu 原始记录 `ecommerce-v1-test.7xNmROiJ/.runtime/operations/on-demand.ijUt2JoL/events.jsonl` 含一个逻辑 turn、11 对命令起止事件和两条 Agent 消息，未记录委派。93.430 秒内累计输入 112,177，缓存 67,968，非缓存 44,209，输出 1,193。累计用量包含工具往返时的重复输入。可见工具读取包括 daily-operations、企业资料、任务模板、两轮历史回执、timer、脚本、全局目录清单和两次 SQLite 探查。各工具输出合计约 9.9 KB。事件只发布整轮用量，固定指令、AGENTS.md、工具 Schema、Skills 发现和每轮重送历史分别占多少 Token 无法量化。可直接消除的主要消耗来自在无事可做时反复推动模型和工具确认。
+
+该主机 CLI 为 0.173.0，运营用户所配供应商为 `huabot`，模型为 `gpt-6.2-sol`。未取得供应商账单或有效单位价格。用户侧认证与 Bash 环境继续由既有配置提供，项目保存岗位和业务规则。九个岗位继承父模型，各自模型仍需真实调用证据。
+
+| Ubuntu 技术测试 TEST-EFF-01 | 累计输入 | 缓存输入 | 非缓存输入 | 输出 | 耗时 | 人工介入 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 原版 | 105,495 | 64,896 | 40,599 | 825 | 87.222 秒 | 0 |
+| 新版 | 124,161 | 79,616 | 44,545 | 476 | 85.846 秒 | 0 |
+
+两轮使用同一 CSV 和同一简报，均以 Python 得出 3 个 SKU 的价格中位数 EUR 12。新版缩小了读取范围，实测非空输入用量仍增加 17.7%，非缓存增加 9.7%。回执分别在 Ubuntu 隔离目录 `ecommerce-efficiency-before.irmf5ZPv/.runtime/operations/on-demand.GWpy1JTJ` 和 `ecommerce-efficiency-after.mO4c6AbJ/.runtime/operations/on-demand.RnxlVrfr`。空闲检查使用真实 Ubuntu 普通用户及 systemd 临时服务，返回 IDLE，模型与浏览器调用均为零，无报告。
+
+正式服务的安装目录为 `/home/ubuntu/ecommerce-ops-production`，检出为 `3111872`，日、周 timers 均 disabled。Ubuntu 当前 GNOME 的浏览器和旧调度器仍由 `/home/ubuntu/ecommerce-ops` 的用户服务承载。正式路径升级、启用和维护窗口重启待验。共享 CDP 场景需要真人按产品交付手册完成后再迁移浏览器默认入口。
+
+两次真实 Codex 调用验证技术任务 `TEST-RESUME-01`。第一轮保存 EUR 12 及剩余校验，第二轮引用同一任务 ID 和上次回执，只计算上下界 EUR 9 和 EUR 21。第三次触发返回 ALREADY_COMPLETED。证据位于 Ubuntu `ecommerce-efficiency-resume.KVobOnLS/.runtime/operations/`。跨日调度及企业长期运行仍待验。
