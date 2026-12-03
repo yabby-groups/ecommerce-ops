@@ -12,6 +12,9 @@ case "${1:-}" in
         mkdir -p "$ROOT/.runtime/logs"
         bash "$DEPLOY/start.sh" 2>&1 | tee -a "$ROOT/.runtime/logs/desktop-start.log" ;;
     codex)
+        if [[ $- != *i* ]]; then
+            exec /bin/bash -i "$DEPLOY/desktop/action.sh" codex
+        fi
         config="$HOME/.codex/config.toml"
         if [[ ! -f $config ]]; then
             printf 'Create %s with your Codex API provider and model settings.\n' "$config"
