@@ -3,7 +3,6 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 host
 [[ ${1:-} == --apply && $# == 1 ]] || die 'Usage: install-operations.sh --apply'
 UNITS=(ecommerce-operations@.service ecommerce-operations-daily.timer ecommerce-operations-weekly.timer)
-owned_units
 for unit in "${UNITS[@]}"; do
     target="/etc/systemd/system/$unit"
     if [[ -e $target || -L $target ]]; then
