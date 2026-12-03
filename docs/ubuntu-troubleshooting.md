@@ -13,3 +13,9 @@
 对外报告仅引用服务状态、错误类型和最少复现场景。任务日志可能含私有运营信息。
 
 Ubuntu Server 安装 GNOME、登录恢复及共享 Profile 快照见 [GNOME 工作站手册](ubuntu-workstation.md)。
+
+## V1.0 运营备份与回滚
+
+从项目根目录运行 `.venv/bin/python -m ecommerce_ops backup pre-upgrade.sqlite3` 保存 SQLite。另将 workspace 和需要保留的 `.runtime/operations` 回执复制到企业控制的备份目录。浏览器资料按迁移手册保存，并在复制前关闭同一 Profile 的 Chrome。备份应存放在受控位置，恢复前核对范围、时间、文件可读性和业务库完整性。
+
+记录升级前 Git SHA。已有兼容检出可运行 `bash deploy/ubuntu/upgrade.sh --apply <已经审阅的本地提交>`。升级排空运营轮次并保存数据库备份，结束后保持暂停。回滚前另存当前数据，在恢复旧库或旧 Profile 前核对版本兼容性和新增数据。恢复 SQLite 使用现有 `restore` 命令，在明确确认替换范围后执行。恢复后用当前检出的部署手册核对服务指向、备份及排程状态。 [持续运营](continuous-operations.md)

@@ -41,4 +41,4 @@ ecommerce-ops 首先服务实际运营。业务成果、实际运营和运营人
 
 ## 持续运营入口
 
-用户介绍企业、商品或经营目标时加载 company-onboarding。开始运营、查今日计划、续做昨日工作及查询待人工项时加载 daily-operations。周复盘加载 weekly-review。按需从最近任务检查点续做，执行前读取相关 operations-learning 记录。Ubuntu 定时运行读取企业资料、业务库和上轮回执。简报可选。后台仅做本地读取与草稿，结果保存在 .runtime/operations。
+用户第一次使用、询问如何开始或尚缺企业上下文时加载 first-use。导入和补全企业资料时加载 company-onboarding。开始运营、查今日计划、续做昨日工作及查询待人工项时加载 daily-operations。周复盘加载 weekly-review。按需从最近任务检查点续做，执行前读取相关 operations-learning 记录。Ubuntu 定时运行读取企业资料、业务库和上轮回执。简报可选。后台仅做本地读取与草稿，结果保存在 .runtime/operations。没有确认的经营目标或有效简报时休眠。企业成果及经验保存在忽略提交的 workspace。正式路径、候选状态和放行条件见 [产品交付验收](docs/product-delivery.md)。

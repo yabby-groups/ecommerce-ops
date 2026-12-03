@@ -219,7 +219,7 @@ if [[ $mode == desktop ]]; then
         fi
         step waiting-for-desktop
         bash "$DEPLOY/desktop/integrate.sh" --install-autostart
-        bash "$DEPLOY/desktop/integrate.sh" --install-codex
+        bash "$DEPLOY/desktop/integrate.sh" --install-menu
         if (( gnome )) && [[ $(systemctl show display-manager.service -p Id --value) == gdm.service ]] &&
             ! systemctl is-active --quiet display-manager.service; then
             sudo systemctl start --no-block display-manager.service
@@ -227,11 +227,12 @@ if [[ $mode == desktop ]]; then
         if [[ -e /run/reboot-required ]]; then
             printf 'WARN reboot requested by system packages. Resume with bash deploy/ubuntu/bootstrap.sh --resume.\n'
         fi
-        if ! desktop_environment; then
-            migration_plan
-            printf 'WAITING_FOR_DESKTOP: sign into the local GNOME session to start shared Chrome.\n'
-            exit 0
-        fi
+    fi
+    if ! desktop_environment; then
+        step waiting-for-desktop
+        migration_plan
+        printf 'WAITING_FOR_DESKTOP: sign into the local GNOME session and run deploy/ubuntu/start.sh.\n'
+        exit 0
     fi
     step desktop-ready
     if ! bash "$DEPLOY/start.sh"; then

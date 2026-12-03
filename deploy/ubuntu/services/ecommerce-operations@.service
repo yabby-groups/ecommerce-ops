@@ -1,10 +1,15 @@
 [Unit]
 Description=Ecommerce operations (%i)
 
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
 [Service]
 Type=oneshot
 User=@USER@
 WorkingDirectory=@ROOT@
 ExecStart=/usr/bin/bash @ROOT@/deploy/ubuntu/operations-cycle.sh %i
 TimeoutStartSec=11min
+Restart=on-failure
+RestartSec=5min
 UMask=0077

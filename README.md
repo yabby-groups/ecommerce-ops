@@ -2,7 +2,13 @@
 
 Production Operations V1.0 收敛分支通过 Codex 原生岗位和项目级 Skills 开展企业运营。Ubuntu 联合验收使用 agent-browser 0.45.0 和现有可见 Chrome。既有 Chrome DevTools MCP 入口保留到联合验收通过。Python CLI 管理本地环境、浏览器和 SQLite，SQLite 快照用于跨电脑迁移。
 
-## 初始化
+## 企业首次使用
+
+在 Ubuntu 应用菜单打开 **Ecommerce Codex**，用自然语言介绍企业及当前经营目标。可以直接提供已有资料的本地路径。日常可说「今天有哪些工作」「继续昨天的任务」「帮我找客户」「查看待审批事项」或「复盘本周」。 [企业首次使用](docs/enterprise-first-use.md)
+
+[产品交付状态与现场验收](docs/product-delivery.md) · [持续运营手册](docs/continuous-operations.md)
+
+## 通用平台初始化
 
 先安装并登录 Codex，取得仓库，向 Codex 粘贴 [初始化提示](prompts/INIT.md)。macOS 与 Ubuntu 使用 `sh scripts/bootstrap.sh init`，Windows 使用 `./scripts/bootstrap.ps1 init`。引导器使用已安装的 Python 3.9+。运行时使用锁定的 CPython 和 Node LTS。Linux GUI 需要图形会话及 Google Chrome Stable。Google Chrome 的 Linux arm64、需要额外系统库的环境及缺少可用桌面会话的环境应现场核对上游支持。macOS arm64 已实测。其余架构和 Windows 原生路径等待实机验证。
 
@@ -46,7 +52,7 @@ Ubuntu 安装可选择 `--migration-plan SOURCE MODE`。[浏览器迁移手册](
 在 Ubuntu 26.04 LTS amd64 上用有 sudo 权限的普通运营用户运行，Codex 可由部署入口安装。
 
 ```bash
-git clone git@github.com:yabby-groups/ecommerce-ops.git
+git clone --branch production-operations-v1 git@github.com:yabby-groups/ecommerce-ops.git
 cd ecommerce-ops
 bash deploy/ubuntu/bootstrap.sh --dry-run
 bash deploy/ubuntu/bootstrap.sh

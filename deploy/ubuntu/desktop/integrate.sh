@@ -6,7 +6,7 @@ shortcuts="$STATE/shortcuts"
 applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
 prefix=$(desktop_unit desktop)
-entries=(ecommerce-ops browser status pause resume codex)
+entries=(ecommerce-ops browser status pause resume codex results)
 
 install_entry() {
     local entry=$1 destination=$2

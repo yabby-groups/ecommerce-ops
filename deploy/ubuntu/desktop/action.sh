@@ -2,6 +2,7 @@
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 host
 [[ $(deployment_mode) == desktop ]] || die 'Desktop deployment is required'
+operations="$ROOT/.runtime/operations"
 case "${1:-}" in
     start)
         # GNOME may invoke autostart while its Wayland socket is still coming up.
@@ -30,12 +31,28 @@ case "${1:-}" in
         fi ;;
     browser) bash "$DEPLOY/lib/native.sh" activate ;;
     status)
+        systemctl list-timers --all 'ecommerce-operations-*' --no-pager
+        if [[ -e $operations/paused ]]; then
+            printf '定时运营已暂停。\n'
+        else
+            printf '定时运营按上方已启用的排程运行。\n'
+        fi
         bash "$DEPLOY/doctor.sh" || true
         if [[ -t 0 ]]; then read -r -p 'Press Enter to close.'; fi ;;
-    pause) runtime queue handoff ;;
+    results)
+        xdg-open "$ROOT/workspace"
+        if [[ -d $operations ]]; then xdg-open "$operations"; fi ;;
+    pause)
+        mkdir -p "$operations"
+        touch "$operations/paused"
+        runtime queue pause
+        printf '已暂停新轮次。在途任务会结束。\n'
+        if [[ -t 0 ]]; then read -r -p '按回车关闭。'; fi ;;
     resume)
         desktop_environment || die 'WAITING_FOR_DESKTOP'
-        runtime queue release
-        runtime queue continue ;;
+        runtime queue continue
+        rm -f -- "$operations/paused"
+        printf '已恢复原有排程。\n'
+        if [[ -t 0 ]]; then read -r -p '按回车关闭。'; fi ;;
     *) die 'Invalid shortcut action' ;;
 esac

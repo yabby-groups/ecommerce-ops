@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ecommerce Results
+Exec=/bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh results
+Path=@ROOT@
+Icon=folder-documents
+Terminal=false
+X-Ecommerce-Checkout=@ROOT@
