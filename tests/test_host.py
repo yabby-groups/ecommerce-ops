@@ -57,7 +57,9 @@ class HostTests(unittest.TestCase):
 
     def test_scheduled_broker_scope(self):
         broker = Broker("default", None)
-        scope = {"task": "task", "store": "store", "target": "target", "calls": 2}
+        task_id = self.enqueue(1)
+        task, attempt = scheduler.claim("2026-12-02", 2, 1000)
+        scope = {"task": task_id, "store": "store", "target": "target", "calls": 2}
         session = broker.execute({"action": "register", "name": "scheduler", "scope": scope})["session"]
         with patch.object(broker, "refresh", return_value={}):
             with self.assertRaisesRegex(ValueError, "scope"):
@@ -66,6 +68,9 @@ class HostTests(unittest.TestCase):
                 result = broker.call(session, broker.clients[session], "list_pages", {})
                 self.assertEqual(result["structuredContent"], {"pages": []})
             with self.assertRaisesRegex(ValueError, "budget"):
+                broker.call(session, broker.clients[session], "list_pages", {})
+            scheduler.finish(task, attempt, "SUCCEEDED", 0, "verified")
+            with self.assertRaisesRegex(ValueError, "active attempt"):
                 broker.call(session, broker.clients[session], "list_pages", {})
 
     def test_business_backup_and_retention(self):

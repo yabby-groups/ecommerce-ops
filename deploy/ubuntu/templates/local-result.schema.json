@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "decision": {"type": "string", "enum": ["accept", "revise", "unknown"]},
+    "findings": {"type": "array", "items": {"type": "string"}},
+    "missing": {"type": "array", "items": {"type": "string"}},
+    "experience_ids": {"type": "array", "items": {"type": "integer"}}
+  },
+  "additionalProperties": false,
+  "required": ["decision", "findings", "missing", "experience_ids"]
+}

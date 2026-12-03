@@ -335,6 +335,13 @@ class Broker:
             raise ValueError("Unsupported browser tool or arguments")
         tabs = self.refresh()
         if client.task:
+            from . import db
+
+            with db.connect() as connection:
+                row = connection.execute("""SELECT state,lease_until FROM scheduled_tasks WHERE id=?""",
+                                         (client.task,)).fetchone()
+            if not row or row["state"] != "RUNNING" or (row["lease_until"] or 0) <= time.time():
+                raise ValueError("Scheduled task no longer owns an active attempt")
             if client.calls <= 0 or tool not in {"list_pages", "take_snapshot"}:
                 raise ValueError("Scheduled observation scope or call budget exceeded")
             client.calls -= 1
