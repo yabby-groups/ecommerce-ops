@@ -186,6 +186,7 @@ if [[ -n $workstation ]]; then
 else
     python3 scripts/bootstrap.py --install-only
 fi
+bash "$DEPLOY/install-agent-browser.sh"
 python3 "$DEPLOY/lib/install-codex.py"
 # Generate config and migrate directly. Browser and Codex auth are verified separately.
 "$PY" -c 'from ecommerce_ops import configuration, db, local; local.setup(); db.migrate(); configuration.configure()'

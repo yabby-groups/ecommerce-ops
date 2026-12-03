@@ -1,0 +1,4 @@
+{
+  "default": "deny",
+  "allow": ["navigate", "tab_new", "snapshot", "gettext", "title", "url", "scroll", "wait", "tab_close", "tabclose", "close"]
+}

@@ -9,3 +9,5 @@ __pycache__/
 *.sqlite*
 .env*
 !deploy/ubuntu/host.env.example
+
+/tools/browser-evaluation/node_modules/
