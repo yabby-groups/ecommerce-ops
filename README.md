@@ -55,3 +55,5 @@ bash deploy/ubuntu/doctor.sh --json
 
 运行 `bash deploy/ubuntu/bootstrap.sh --help` 查看恢复、自动登录及远程桌面选项。
 使用 [GNOME 工作站部署与恢复手册](docs/ubuntu-workstation.md) 完成首次图形登录和同一窗口验收。
+
+Business Operations V1 的企业资料、九个原生岗位及日常运行方式见 [业务运行手册](docs/business-operations-v1.md)，业务 Skill 证据见 [Skill 审计](docs/skill-audit-v1.md)。

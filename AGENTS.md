@@ -34,3 +34,7 @@ Ubuntu Server 转 GNOME 工作站用 `bash deploy/ubuntu/bootstrap.sh`。它调�
 ecommerce-ops 首先服务实际运营。业务成果、实际运营和运营人员的使用体验优先于代码规模和架构复杂度。优先采用成熟工具及官方 Skills、Agent 能力和配置。复用现有知识、SQLite 和业务流程。新增代码前记录实际需求、现成工具无法满足的原因和最小实现范围。避免重复开发通用基础设施。
 
 在 Ubuntu 试点中，先加载适用业务 Skill 和 agent-browser 官方 core 指南。每个 Agent 使用独立任务 Session，通过 `bash deploy/ubuntu/agent-browser.sh SESSION COMMAND` 打开和读取自己的临时标签页。出现 `tab_gone` 时用 `tab new URL` 创建自己的标签页。完成后先关闭该临时页，再退出 Session。交接、未验证的外部写入及高风险操作遵循现有授权流程。提示词和 Skills 提供操作指导。共享 CDP 共用 Profile、站点登录和浏览器权限，Action Policy 仅约束配置的 CLI 动作。DevTools 仅监听本机。
+
+## 企业资料与原生岗位
+
+任务开始前按需读取 `workspace/company.md`、现有业务库及相关本地报表。使用 knowledge/templates 中的空白模板。缺项写 UNKNOWN。使用 .codex/agents 中的原生岗位，按需给出任务输入、权限、期限和验收目标。以原生运行回执和任务产物验收岗位。记录实际模型、用量和人工参与。 [业务运行手册](docs/business-operations-v1.md)
