@@ -80,15 +80,20 @@ fi
 
 printf '%s\n' "$inputs" > "$run/inputs"
 codex="$PWD/.runtime/bin/codex"
+if [[ ! -x "$(dirname "$(readlink -f "$codex")")/codex-code-mode-host" ]]; then
+    printf 'BLOCKED Codex execution host is missing. Run Ubuntu setup to install the matching release component.\n' >&2
+    printf '1\n' > "$run/status"
+    exit 1
+fi
 # Use the operator's Bash startup environment, as the desktop launcher does.
 if timeout --kill-after=10s 10m bash -ic 'exec "$@"' operations-codex \
     "$codex" -a never exec --sandbox read-only --ephemeral --json \
     -c 'mcp_servers.ecommerce_ops_chrome={command="/usr/bin/false",enabled=false}' \
     --output-last-message "$run/result.pending" -- \
-    "Run project Skill $skill for $mode $period. Read actual company data, SQLite read-only, and the most recent published .runtime/operations/*/result.md for task checkpoints. Read optional one-time operator brief at $brief_path when present. Base decisions on due dates, cadence, changed evidence and pending task IDs. If nothing is actionable respond IDLE with the reason. Otherwise return sourced work, checkpoints, pending human items, owners, dates and verified lessons. Keep existing task IDs. Background scope is local read-only analysis and drafts through this output. Do not use external tools or modify files, business records or platforms." \
+    "Run project Skill $skill for $mode $period. Read actual company data, SQLite read-only, and the most recent published .runtime/operations/*/result.md for task checkpoints. Read optional one-time operator brief at $brief_path when present. Base decisions on due dates, cadence, changed evidence and pending task IDs. Start the final response with a line containing exactly COMPLETE, IDLE, or BLOCKED. Use BLOCKED if the required inputs or Skill cannot be read. Use IDLE if nothing is actionable and provide the reason. Otherwise return sourced work, checkpoints, pending human items, owners, dates and verified lessons. Keep existing task IDs. Background scope is local read-only analysis and drafts through this output. Do not use external tools or modify files, business records or platforms." \
     </dev/null > "$run/events.jsonl" 2> "$run/stderr.log" 9>&-; then
     status=0
-    if [[ -s "$run/result.pending" ]]; then
+    if [[ -s "$run/result.pending" ]] && head -n 1 "$run/result.pending" | grep -qxE "COMPLETE|IDLE"; then
         mv -- "$run/result.pending" "$run/result.md"
         if [[ $brief_path != none ]]; then
             ln -sfn "${run##*/}/result.md" "$state/brief-$digest.done"

@@ -20,12 +20,12 @@ Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单�
 
 创建 `.runtime/operations/paused` 暂停新轮次，在途轮次自然完成。删除该文件恢复。必要时运行 `bash deploy/ubuntu/operations-cycle.sh on-demand`。所有入口共享一把锁。每轮最多 10 分钟，失败保留状态可重试。非交互式服务使用运营用户的 Bash 启动环境和既有供应商认证。
 
-Codex 以只读沙盒读取本地业务资料。CLI 把最终回执输出到限定的运行目录，脚本仅在成功且输出非空时发布 `.runtime/operations/<轮次>/result.md`。回执包含任务检查点、待人工事项、负责人、下一步和经核对的经验。失败日志和模型事件亦留本地。下一轮读取最近成功结果。正式 SQLite 更新由交互式运营人员通过现有业务 CLI 执行。后台范围为本地分析和草稿，外部商业动作及高风险操作按授权规则交互处理。
+Codex 以只读沙盒读取本地业务资料。CLI 把最终回执输出到限定的运行目录，脚本仅在 CLI 成功且回执标明 COMPLETE 或 IDLE 时发布 `.runtime/operations/<轮次>/result.md`。回执包含任务检查点、待人工事项、负责人、下一步和经核对的经验。失败日志和模型事件亦留本地，BLOCKED 保持可重试。安装器校验并安装与 CLI 同版本的官方执行组件。下一轮读取最近成功结果。正式 SQLite 更新由交互式运营人员通过现有业务 CLI 执行。后台范围为本地分析和草稿，外部商业动作及高风险操作按授权规则交互处理。
 
 ## Ubuntu 一次人工验收
 
 1. 解锁 GNOME，在项目启动器恢复 Codex 认证，完成一次模型调用。
-2. 用两个项目原生岗位，各分配一个 agent-browser Session 和标签页。记录岗位、实际模型、所用 Skill、委派回执，并在同一 Chrome 窗口人工使用第三个标签页。
+2. 在 Codex 0.173.0 启用 `multi_agent_v2` 后使用两个项目原生岗位，各分配一个 agent-browser Session 和标签页。记录岗位、实际模型、所用 Skill、委派回执，并在同一 Chrome 窗口人工使用第三个标签页。
 3. 排空在途调用后人工接管。恢复时重新核对标签页和店铺。由操作员登录已授权店铺并确认身份，完成一项真实只读任务。
 4. 排空调用后通过原服务重启 Chrome，再次核对同一店铺身份及登录。启用已安装的 timers 后择窗口重启主机，确认定时触发及上一轮结果仍可读。 [Ubuntu 试点](mature-browser-pilot.md)
 
