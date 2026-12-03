@@ -75,3 +75,19 @@ APT 或下载中断时查看 `.runtime/logs/host-setup.log` 和 `.runtime/host/s
 校验安装包的 SHA-256 并检查 CLI 版本，再切换项目的 Codex 入口。
 关闭并重新打开终端中的 Codex 或 **Ecommerce Codex** 即可使用更新后的版本。
 项目部署会复用已经安装的 Codex。
+
+实机软件及补充配置见 [Ubuntu 工作站安装记录](ubuntu-install-inventory.md)。
+
+### Codex 与 Chrome 交互验收
+
+修改启动器、认证环境、MCP 或浏览器配置后，从 GNOME 应用菜单实际打开
+**Ecommerce Codex**，确认模型回复，然后让 Codex 在回环测试页依次打开页面、读取快照、
+填写测试值、点击保存并重载回读。现场核对人工和 Codex 操作的是运营 Chrome 中同一个标签页。
+遇到共享 Profile 已被 MCP 占用时，保留现有会话。可在同一桌面使用独立 Profile 运行
+`python -m scripts.smoke --profile workstation-acceptance` 验证 MCP 交互，并单独记录
+运营 Profile 的现场验收状态。
+
+2026-12-02 在 Ubuntu Wayland 桌面使用 `workstation-acceptance` 实测通过打开页面、
+快照、输入、点击、截图、重载回读、暂停恢复、MCP 重连及 Chrome 重启后的本地存储。
+运营 Profile 已被另一条 MCP 会话占用，GNOME 启动的 Codex 对运营 Chrome 的同窗交互
+仍待现场核对。自动化报告位于 Ubuntu 的 `.runtime/logs/mcp-smoke.json`。
