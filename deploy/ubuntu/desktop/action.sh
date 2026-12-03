@@ -45,11 +45,12 @@ case "${1:-}" in
     pause)
         mkdir -p "$operations"
         touch "$operations/paused"
-        runtime queue pause
+        runtime queue handoff
         printf '已暂停新轮次。在途任务会结束。\n'
         if [[ -t 0 ]]; then read -r -p '按回车关闭。'; fi ;;
     resume)
         desktop_environment || die 'WAITING_FOR_DESKTOP'
+        runtime queue release
         runtime queue continue
         rm -f -- "$operations/paused"
         printf '已恢复原有排程。\n'

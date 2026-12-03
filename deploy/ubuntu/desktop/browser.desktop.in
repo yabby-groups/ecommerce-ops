@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Ecommerce Browser
+Name=Ecommerce Chrome
 Exec=/bin/bash @ROOT@/deploy/ubuntu/desktop/action.sh browser
 Path=@ROOT@
 Terminal=true

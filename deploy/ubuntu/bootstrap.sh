@@ -20,4 +20,4 @@ for argument in "$@"; do
 done
 # Both modes reuse setup.sh. --no-desktop provisions desktop integration only.
 exec bash "$(dirname -- "${BASH_SOURCE[0]}")/setup.sh" --mode desktop "$action" \
-    "$desktop" --allow-system-chrome ${remote[@]+"${remote[@]}"} ${login[@]+"${login[@]}"}
+    "$desktop" --allow-system-chrome --install-operations ${remote[@]+"${remote[@]}"} ${login[@]+"${login[@]}"}
