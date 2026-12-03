@@ -9,7 +9,7 @@ import sys
 
 import psutil
 
-from . import browser, browser_migration, business_cli, configuration, db
+from . import browser, browser_migration, business_cli, configuration, db, operations_cli
 from .local import ROOT, RUN, atomic, now, save, setup
 
 
@@ -90,12 +90,15 @@ def main():
     reset.add_argument("scope", choices=("environment", "business"))
     reset.add_argument("--confirm", required=True, choices=["environment", "business"])
     business_cli.configure(commands)
+    operations_cli.configure(commands)
     args = parser.parse_args()
     setup()
     result = None
     if args.command in {"init", "upgrade", "doctor", "status"}:
         initialize = args.command in {"init", "upgrade"}
         result = doctor(initialize and not args.no_browser, initialize)
+    elif args.command in {"agent", "team"}:
+        result = operations_cli.run(args)
     elif args.command == "business":
         result = business_cli.run(args)
     elif args.command == "browser":
