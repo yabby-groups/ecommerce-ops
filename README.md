@@ -57,3 +57,7 @@ bash deploy/ubuntu/doctor.sh --json
 使用 [GNOME 工作站部署与恢复手册](docs/ubuntu-workstation.md) 完成首次图形登录和同一窗口验收。
 
 Business Operations V1 的企业资料、九个原生岗位及日常运行方式见 [业务运行手册](docs/business-operations-v1.md)，业务 Skill 证据见 [Skill 审计](docs/skill-audit-v1.md)。
+
+### 持续运营
+
+用自然语言补充企业资料和经营目标，查看今日计划、继续上次任务或复盘本周。Ubuntu 可按需启用本地草稿排程。 [使用与现场验收](docs/continuous-operations.md)

@@ -38,3 +38,7 @@ ecommerce-ops 首先服务实际运营。业务成果、实际运营和运营人
 ## 企业资料与原生岗位
 
 任务开始前按需读取 `workspace/company.md`、现有业务库及相关本地报表。使用 knowledge/templates 中的空白模板。缺项写 UNKNOWN。使用 .codex/agents 中的原生岗位，按需给出任务输入、权限、期限和验收目标。以原生运行回执和任务产物验收岗位。记录实际模型、用量和人工参与。 [业务运行手册](docs/business-operations-v1.md)
+
+## 持续运营入口
+
+用户介绍企业、商品或经营目标时加载 company-onboarding。开始运营、查今日计划、续做昨日工作及查询待人工项时加载 daily-operations。周复盘加载 weekly-review。按需从最近任务检查点续做，执行前读取相关 operations-learning 记录。
