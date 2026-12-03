@@ -1,0 +1,10 @@
+[Unit]
+Description=Ecommerce weekly operations
+
+[Timer]
+OnCalendar=Mon *-*-* 10:00:00
+Persistent=true
+Unit=ecommerce-operations@weekly.service
+
+[Install]
+WantedBy=timers.target

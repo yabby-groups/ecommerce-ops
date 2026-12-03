@@ -21,33 +21,81 @@ if [[ -e "$state/paused" ]]; then
     exit 0
 fi
 
-request="workspace/tasks/operations-$mode.md"
-if [[ ! -s "$request" ]]; then
-    echo "IDLE $mode"
-    exit 0
-fi
+skill=daily-operations
+case "$mode" in
+    daily) period=$(date +%F) ;;
+    weekly) period=$(date +%G-W%V); skill=weekly-review ;;
+    on-demand) period=manual ;;
+esac
 
+brief="workspace/tasks/operations-$mode.md"
 run=$(mktemp -d "$state/$mode.XXXXXXXX")
-trap 'if [[ ! -e "$run/started" ]]; then rm -rf -- "$run"; fi' EXIT
-cp -- "$request" "$run/request.md"
-sha256sum < "$run/request.md" | cut -d ' ' -f 1 > "$run/digest"
-if cmp -s "$run/digest" "$state/$mode.done"; then
-    echo "UNCHANGED $mode"
+date -u +%FT%TZ > "$run/started"
+brief_path=none
+if [[ -s "$brief" ]]; then
+    cp -- "$brief" "$run/request.md"
+    digest=$(sha256sum < "$run/request.md" | cut -d ' ' -f 1)
+    if [[ ! -e "$state/brief-$digest.done" ]] &&
+       ! { [[ -f "$state/$mode.done" ]] && [[ $(cat "$state/$mode.done") == "$digest" ]]; }; then
+        brief_path=$run/request.md
+    else
+        rm -- "$run/request.md"
+    fi
+fi
+
+period_marker="$state/$mode-$period.done"
+if [[ $mode != on-demand && -e "$period_marker" && $brief_path == none ]]; then
+    rm -r -- "$run"
+    echo "ALREADY_COMPLETED $mode $period"
     exit 0
 fi
 
-date -u +%FT%TZ > "$run/started"
-codex=.runtime/bin/codex
+# A presence check only. The Skill decides whether records are actionable.
+inputs=$(.venv/bin/python - <<'PYTHON'
+from pathlib import Path
+from sqlite3 import connect
+
+company = Path("workspace/company.md")
+if company.is_file() and company.stat().st_size:
+    print(company)
+for folder in ("tasks", "products", "reports", "stores", "assets"):
+    if any(p.is_file() and p.stat().st_size and not p.name.startswith("operations-")
+           for p in (Path("workspace") / folder).rglob("*")):
+        print(f"workspace/{folder}")
+database = Path(".runtime/database/operations.sqlite3")
+if database.is_file():
+    with connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in ("product_master", "stores", "leads", "followups", "inquiries",
+                      "orders", "daily_metrics", "operation_tasks"):
+            if table in tables and db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
+                print(table)
+PYTHON
+)
+if [[ -z "$inputs" && $brief_path == none ]]; then
+    rm -r -- "$run"
+    echo "IDLE $mode $period no_company_or_business_inputs"
+    exit 0
+fi
+
+printf '%s\n' "$inputs" > "$run/inputs"
+codex="$PWD/.runtime/bin/codex"
 # Use the operator's Bash startup environment, as the desktop launcher does.
 if timeout --kill-after=10s 10m bash -ic 'exec "$@"' operations-codex \
     "$codex" -a never exec --sandbox read-only --ephemeral --json \
-    --output-last-message "$run/result.md" -- \
-    "Follow the project Skill for $mode operations. Use the prepared brief on stdin and its cited local evidence. Produce an operations plan, review, or local draft in your final response. Leave outbound actions and changes to business records for the interactive workflow." \
-    < "$run/request.md" > "$run/events.jsonl" 2> "$run/stderr.log" 9>&-; then
+    -c 'mcp_servers.ecommerce_ops_chrome={command="/usr/bin/false",enabled=false}' \
+    --output-last-message "$run/result.pending" -- \
+    "Run project Skill $skill for $mode $period. Read actual company data, SQLite read-only, and the most recent published .runtime/operations/*/result.md for task checkpoints. Read optional one-time operator brief at $brief_path when present. Base decisions on due dates, cadence, changed evidence and pending task IDs. If nothing is actionable respond IDLE with the reason. Otherwise return sourced work, checkpoints, pending human items, owners, dates and verified lessons. Keep existing task IDs. Background scope is local read-only analysis and drafts through this output. Do not use external tools or modify files, business records or platforms." \
+    </dev/null > "$run/events.jsonl" 2> "$run/stderr.log" 9>&-; then
     status=0
-    if [[ -s "$run/result.md" ]]; then
-        cp -- "$run/digest" "$run/done"
-        mv -- "$run/done" "$state/$mode.done"
+    if [[ -s "$run/result.pending" ]]; then
+        mv -- "$run/result.pending" "$run/result.md"
+        if [[ $brief_path != none ]]; then
+            ln -sfn "${run##*/}/result.md" "$state/brief-$digest.done"
+        fi
+        if [[ $mode != on-demand ]]; then
+            ln -sfn "${run##*/}/result.md" "$period_marker"
+        fi
     else
         status=1
     fi

@@ -1,0 +1,10 @@
+[Unit]
+Description=Ecommerce daily operations
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+Unit=ecommerce-operations@daily.service
+
+[Install]
+WantedBy=timers.target

@@ -3,6 +3,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 action=interactive
 requested=
 system_chrome=0
+operations_units=0
 workstation=
 gnome=0
 remote_choice=
@@ -10,7 +11,7 @@ login_choice=
 source "$DEPLOY/lib/gnome.sh"
 migration_source=
 migration_mode=
-usage='Usage: setup.sh [--mode desktop|server] [--plan|--apply|--resume|--check] [--allow-system-chrome] [--migration-plan SOURCE MODE]'
+usage='Usage: setup.sh [--mode desktop|server] [--plan|--apply|--resume|--check] [--allow-system-chrome] [--install-operations] [--migration-plan SOURCE MODE]'
 while (( $# )); do
     case "$1" in
         --mode)
@@ -26,6 +27,7 @@ while (( $# )); do
             migration_source=$2
             migration_mode=$3
             shift 2 ;;
+        --install-operations) operations_units=1 ;;
         --allow-system-chrome) system_chrome=1 ;;
         --install-gnome) workstation=1; gnome=1 ;;
         --existing-desktop) workstation=1 ;;
@@ -189,7 +191,20 @@ fi
 bash "$DEPLOY/install-agent-browser.sh"
 python3 "$DEPLOY/lib/install-codex.py"
 # Generate config and migrate directly. Browser and Codex auth are verified separately.
-"$PY" -c 'from ecommerce_ops import configuration, db, local; local.setup(); db.migrate(); configuration.configure()'
+"$PY" - <<'PYTHON'
+from datetime import datetime, timezone
+from ecommerce_ops import configuration, db, local
+
+local.setup()
+if db.DATABASE.is_file():
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    db.transfer(f"pre-setup-{stamp}.sqlite3")
+db.migrate()
+configuration.configure()
+PYTHON
+if (( operations_units )); then
+    bash "$DEPLOY/install-operations.sh" --apply
+fi
 
 if [[ $mode == desktop ]]; then
     step shortcuts

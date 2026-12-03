@@ -4,24 +4,30 @@
 
 ## Ubuntu 定时入口
 
-默认从交互会话执行。确认本机 Codex CLI 及项目配置可用后可选择启用本地草稿排程。以实际经营目标、到期事项或新数据准备 `workspace/tasks/operations-daily.md` 或 `workspace/tasks/operations-weekly.md`。列出本轮需要处理的目标、证据或任务 ID 和完成条件。日期、任务到期或新数据改变工作时更新相应简报。简报为空时休眠，成功处理的相同简报会跳过。定时入口使用当前运营用户的交互 Bash 读取 `~/.bashrc` 中已导出的供应商认证。模型自动运行限于已有简报的一次只读草稿，每次最多 10 分钟。交互流程可直接检查 SQLite 新待办并执行已授权的业务动作。
+企业经营目标、原有任务、SQLite 和上轮结果是日常输入。可选的 `workspace/tasks/operations-{daily,weekly,on-demand}.md` 用于一次性补充指令。没有企业或业务输入时记录休眠原因。定时按主机本地日期或 ISO 周判定，成功后同周期跳过。新简报可触发同周期追加运行，已处理简报按内容去重。当天数据变化或需要续做时可立即使用按需入口。到期时间、观察周期、任务 ID 和真实数据由业务 Skill 核对。
 
-在 Ubuntu 的项目目录运行以下两条命令可注册当前用户的临时 systemd timer。使用企业时区配置主机的 `OnCalendar`。临时 timer 随用户管理器生命周期结束，生产需要跨重启时可用现有 Ubuntu timer 安装方式保存同等 unit 配置。
+在 Ubuntu 项目根目录执行：
 
 ```bash
-systemd-run --user --unit=ecommerce-operations-daily --on-calendar='*-*-* 09:00:00' \
-  --timer-property=Persistent=true /usr/bin/bash "$PWD/deploy/ubuntu/operations-cycle.sh" daily
-systemd-run --user --unit=ecommerce-operations-weekly --on-calendar='Mon *-*-* 10:00:00' \
-  --timer-property=Persistent=true /usr/bin/bash "$PWD/deploy/ubuntu/operations-cycle.sh" weekly
+bash deploy/ubuntu/install-operations.sh --apply
+sudo systemctl enable --now ecommerce-operations-daily.timer ecommerce-operations-weekly.timer
+sudo systemctl start ecommerce-operations@on-demand.service
+systemctl list-timers 'ecommerce-operations-*'
+journalctl -u 'ecommerce-operations@*'
 ```
 
-按需可从项目目录执行 `bash deploy/ubuntu/operations-cycle.sh on-demand`，对应简报为 `workspace/tasks/operations-on-demand.md`。三种入口共用一把锁。遇到 BUSY 可以在在途运行结束后重试。暂停时创建 `.runtime/operations/paused`，正在运行的任务先自然结束，恢复时移除该文件。失败保留退出码和日志，可在修正认证或输入后手动重跑，也可等待下一次定时触发。运行起止、输出和 JSON 事件在 `.runtime/operations/`。核对最后草稿后，在交互运营中处理后续事项与审批。已有店铺浏览器队列沿用原入口。
+Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单元。安装与定时启用分别执行。每日默认 09:00，周复盘默认周一 10:00，按主机时区执行。调整时间可用 systemd timer drop-in 先清空再指定 `OnCalendar`。磁盘上的系统单元和 `Persistent=true` 支持重启后恢复及补跑，复验以目标主机为准。停用用 `sudo systemctl disable --now` 加对应 timer 名称。
+
+创建 `.runtime/operations/paused` 暂停新轮次，在途轮次自然完成。删除该文件恢复。必要时运行 `bash deploy/ubuntu/operations-cycle.sh on-demand`。所有入口共享一把锁。每轮最多 10 分钟，失败保留状态可重试。非交互式服务使用运营用户的 Bash 启动环境和既有供应商认证。
+
+Codex 以只读沙盒读取本地业务资料。CLI 把最终回执输出到限定的运行目录，脚本仅在成功且输出非空时发布 `.runtime/operations/<轮次>/result.md`。回执包含任务检查点、待人工事项、负责人、下一步和经核对的经验。失败日志和模型事件亦留本地。下一轮读取最近成功结果。正式 SQLite 更新由交互式运营人员通过现有业务 CLI 执行。后台范围为本地分析和草稿，外部商业动作及高风险操作按授权规则交互处理。
 
 ## Ubuntu 一次人工验收
 
-1. 解锁 GNOME，在本机项目启动器打开 Codex 并验证所选供应商能完成实际模型调用。
-2. 在可信试点分支启动 Codex，用两个实际项目岗位分别委派一项已授权的只读任务。记录岗位、模型、Skill 和回执。两个岗位各用唯一 agent-browser Session 打开自己的标签页，操作员同时使用同一 Chrome 的另一个标签页。
-3. 排空在途任务后人工接管。恢复前重新获取目标及店铺快照。核对已授权店铺的身份并执行一项只读工作，然后排空任务并通过原服务重启 Chrome，再次核对同一店铺。证据记录至本地，主分支切换以这组验收结果为准。 [Ubuntu 试点](mature-browser-pilot.md)
+1. 解锁 GNOME，在项目启动器恢复 Codex 认证，完成一次模型调用。
+2. 用两个项目原生岗位，各分配一个 agent-browser Session 和标签页。记录岗位、实际模型、所用 Skill、委派回执，并在同一 Chrome 窗口人工使用第三个标签页。
+3. 排空在途调用后人工接管。恢复时重新核对标签页和店铺。由操作员登录已授权店铺并确认身份，完成一项真实只读任务。
+4. 排空调用后通过原服务重启 Chrome，再次核对同一店铺身份及登录。启用已安装的 timers 后择窗口重启主机，确认定时触发及上一轮结果仍可读。 [Ubuntu 试点](mature-browser-pilot.md)
 
 ## 2026-12-03 验收记录
 

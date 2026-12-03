@@ -36,7 +36,7 @@ class BusinessTests(unittest.TestCase):
             db.migrate()
             with db.connect() as connection:
                 self.assertEqual(connection.execute("SELECT id FROM stores").fetchone()[0], "old")
-                self.assertEqual(connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0], 4)
+                self.assertEqual(connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0], 5)
                 self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_catalog_and_selected_skills(self):

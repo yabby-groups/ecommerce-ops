@@ -1,6 +1,6 @@
 # ecommerce-ops
 
-Codex 使用项目级 Skills 和官方 Chrome DevTools MCP，与人工共用可见的 Chrome 运营窗口。Python CLI 管理本地环境、浏览器和 SQLite，SQLite 快照用于跨电脑迁移。
+Production Operations V1.0 收敛分支通过 Codex 原生岗位和项目级 Skills 开展企业运营。Ubuntu 联合验收使用 agent-browser 0.45.0 和现有可见 Chrome。既有 Chrome DevTools MCP 入口保留到联合验收通过。Python CLI 管理本地环境、浏览器和 SQLite，SQLite 快照用于跨电脑迁移。
 
 ## 初始化
 
@@ -60,4 +60,4 @@ Business Operations V1 的企业资料、九个原生岗位及日常运行方式
 
 ### 持续运营
 
-用自然语言补充企业资料和经营目标，查看今日计划、继续上次任务或复盘本周。Ubuntu 可按需启用本地草稿排程。 [使用与现场验收](docs/continuous-operations.md)
+用自然语言补充企业资料和经营目标，查看今日计划、继续上次任务或复盘本周。Ubuntu 可以启用持久化本地运营排程，简报可作为临时补充。 [使用与现场验收](docs/continuous-operations.md)
