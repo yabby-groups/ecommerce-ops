@@ -1,6 +1,6 @@
 # Ubuntu 26.04 GNOME 工作站
 
-在有 sudo 的普通运营账号下检出仓库，从根目录运行。
+在有 sudo 的普通运营账号下检出仓库的 `main`，从根目录运行。
 
 ```bash
 bash deploy/ubuntu/bootstrap.sh --dry-run

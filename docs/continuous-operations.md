@@ -20,7 +20,7 @@ Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单�
 
 创建 `.runtime/operations/paused` 暂停新轮次，在途轮次自然完成。删除该文件恢复已有排程。暂停期间跳过的轮次可使用按需入口补做。必要时运行 `bash deploy/ubuntu/operations-cycle.sh on-demand`。所有入口共享一把锁。每轮最多 10 分钟。systemd 对失败或入口忙碌每隔 5 分钟重试，一小时内最多启动三次。非交互式服务使用运营用户的 Bash 启动环境和既有供应商认证。
 
-Codex 以只读沙盒处理输入清单和相关证据。CLI 将最终回执写入运行目录。成功回执保存为 `.runtime/operations/<轮次>/result.md`。需要续做时用 CONTINUE，第二行单独写 YYYY-MM-DD，接着记录同一任务 ID、已完成事项、证据和下一步。相同入口及简报到期时自动读取该回执。保留简报直至完成。按需入口由再次触发进行续做。WAITING_FOR_HUMAN 保存具体待办，等待输入更新。BLOCKED 回执留作故障诊断并允许重试。正式 SQLite 更新通过既有业务 CLI 在交互路径执行。后台允许本地分析和通过回执积累草稿。商业外部动作继续走既有授权流程。
+Codex 以只读沙盒处理输入清单和相关证据。CLI 将最终回执写入运行目录。成功回执保存为 `.runtime/operations/<轮次>/result.md`。需要续做时用 CONTINUE，第二行单独写 YYYY-MM-DD，接着记录同一任务 ID、已完成事项、证据和下一步。相同入口及简报到期时自动读取该回执。保留简报直至完成。同一入口与简报的未来检查点到期前暂缓该轮次。按需入口由再次触发进行续做。WAITING_FOR_HUMAN 保存具体待办，等待输入清单更新后读取前次回执继续。编辑简报会产生新的简报标识。BLOCKED 回执留作故障诊断并允许重试。正式 SQLite 更新通过既有业务 CLI 在交互路径执行。后台允许本地分析和通过回执积累草稿。商业外部动作继续走既有授权流程。
 
 ## Ubuntu 一次人工验收
 

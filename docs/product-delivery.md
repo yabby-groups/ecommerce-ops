@@ -2,7 +2,7 @@
 
 ## 路径与验收状态
 
-系统安装继续支持 Ubuntu Server 和 GNOME Desktop。现有 Chrome Profile、SQLite、项目 Skills、原生岗位与业务 CLI 继续使用。当前默认 Chrome 仍由既有部署启动。Desktop 的 `lib/native.sh` 和 Server 的系统服务仍启动 Broker/MCP 和旧调度器，健康检查与跨平台初始化仍引用这些入口。旧队列仅用于已绑定页面的只读观察，日、周和按需运营使用独立的 systemd 单元。agent-browser 是 Ubuntu 集中验收候选路径，已锁定 0.45.0。
+系统安装继续支持 Ubuntu Server 和 GNOME Desktop。现有 Chrome Profile、SQLite、项目 Skills、原生岗位与业务 CLI 继续使用。正式源码基线为 `main`。当前默认 Chrome 仍由既有部署启动。Desktop 的 `lib/native.sh` 和 Server 的系统服务仍启动 Broker/MCP 和旧调度器，健康检查与跨平台初始化仍引用这些入口。旧队列仅用于已绑定页面的只读观察，业务定时入口排除已归属旧队列的任务，日、周和按需运营使用独立的 systemd 单元。agent-browser 是 Ubuntu 集中验收候选路径，已锁定 0.45.0。
 
 | 验收项 | 当前状态 |
 | --- | --- |

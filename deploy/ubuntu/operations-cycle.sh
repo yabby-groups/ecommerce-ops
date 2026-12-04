@@ -49,11 +49,14 @@ checkpoint=none
 today=$(date +%F)
 continuation="$state/$mode-$digest.continue"
 waiting="$state/$mode-$digest.waiting"
+waiting_result="$waiting.result"
 if [[ -f "$continuation" ]]; then
     read -r next_date previous_run previous_digest < "$continuation"
     if [[ "$previous_digest" == "$digest" ]]; then
         if [[ "$next_date" > "$today" ]]; then
-            brief_path=none
+            rm -r -- "$run"
+            echo "CONTINUE $mode scheduled for $next_date"
+            exit 0
         else
             checkpoint="$state/$previous_run/result.md"
         fi
@@ -64,12 +67,17 @@ if ! .venv/bin/python deploy/ubuntu/operations-inputs.py "$mode" > "$run/inputs"
     echo "BLOCKED $mode input check failed" >&2
     exit 1
 fi
-if [[ $checkpoint == none && $brief_path == none ]]; then
-    if [[ -f "$waiting" ]] && cmp -s "$run/inputs" "$waiting"; then
+if [[ $checkpoint == none && -f "$waiting" ]]; then
+    if cmp -s "$run/inputs" "$waiting"; then
         rm -r -- "$run"
         echo "WAITING_FOR_HUMAN $mode"
         exit 0
     fi
+    if [[ -f "$waiting_result" ]]; then
+        checkpoint=$(readlink -f "$waiting_result")
+    fi
+fi
+if [[ $checkpoint == none && $brief_path == none ]]; then
     if [[ -e "$period_marker" ]] && cmp -s "$run/inputs" "$(dirname "$(readlink -f "$period_marker")")/inputs"; then
         rm -r -- "$run"
         echo "ALREADY_COMPLETED $mode $period"
@@ -108,20 +116,21 @@ if timeout --kill-after=10s 10m bash -ic 'exec env -u CODEX_HOME "$@"' operation
             mv -- "$run/result.pending" "$run/result.md"
             printf '%s %s %s\n' "$next_date" "${run##*/}" "$digest" > "$run/continue"
             mv -- "$run/continue" "$continuation"
+            rm -f -- "$waiting" "$waiting_result"
         else
             status=1
         fi
     elif [[ $result_status == COMPLETE || $result_status == IDLE || $result_status == WAITING_FOR_HUMAN ]]; then
         mv -- "$run/result.pending" "$run/result.md"
-        rm -f -- "$continuation" "$waiting"
+        rm -f -- "$continuation" "$waiting" "$waiting_result"
         if [[ $result_status == WAITING_FOR_HUMAN ]]; then
             cp -- "$run/inputs" "$run/waiting"
+            ln -sfn "${run##*/}/result.md" "$waiting_result"
             mv -- "$run/waiting" "$waiting"
-        fi
-        if [[ $brief_path != none ]]; then
+        elif [[ $brief_path != none ]]; then
             ln -sfn "${run##*/}/result.md" "$state/brief-$digest.done"
         fi
-        if [[ $mode != on-demand ]]; then
+        if [[ $mode != on-demand && $result_status != WAITING_FOR_HUMAN ]]; then
             ln -sfn "${run##*/}/result.md" "$period_marker"
         fi
     else

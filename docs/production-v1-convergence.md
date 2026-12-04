@@ -25,7 +25,7 @@ main 及本地跟踪的 `005.sql` SHA-256 均为 `f603a598920eec69246004dbe96189
 - 运营连续性仅验收技术机制。实际企业目标、到期跟进及长期周期运行保持 UNKNOWN。
 - 真实市场研究、商品运营、外贸开发、内容营销、客户跟进和经营复盘保持 UNKNOWN。历史案例保留原证据。
 - 企业接入补齐当前经营目标、正在销售的商品或供应链资料、目标市场、在途任务和已授权店铺。可将 Excel、CSV、PDF、Word、图片及现有目录放入本地工作区并告知位置。由 company-onboarding 查重后明确缺项。
-- 现场操作按 [持续运营手册](continuous-operations.md) 集中执行。通过核心工具验收后再合并默认分支并切换 Ubuntu 默认浏览器路径。
+- 现场操作按 [持续运营手册](continuous-operations.md) 集中执行。源码统一到 main。Ubuntu 默认浏览器切换留待真人同屏、共享 Chrome 接管与真实店铺只读联合验收通过后执行。
 
 ## Ubuntu 隔离复测
 
@@ -49,3 +49,18 @@ Ubuntu 原始记录 `ecommerce-v1-test.7xNmROiJ/.runtime/operations/on-demand.ij
 正式服务的安装目录为 `/home/ubuntu/ecommerce-ops-production`，检出为 `3111872`，日、周 timers 均 disabled。Ubuntu 当前 GNOME 的浏览器和旧调度器仍由 `/home/ubuntu/ecommerce-ops` 的用户服务承载。正式路径升级、启用和维护窗口重启待验。共享 CDP 场景需要真人按产品交付手册完成后再迁移浏览器默认入口。
 
 两次真实 Codex 调用验证技术任务 `TEST-RESUME-01`。第一轮保存 EUR 12 及剩余校验，第二轮引用同一任务 ID 和上次回执，只计算上下界 EUR 9 和 EUR 21。第三次触发返回 ALREADY_COMPLETED。证据位于 Ubuntu `ecommerce-efficiency-resume.KVobOnLS/.runtime/operations/`。跨日调度及企业长期运行仍待验。
+
+## Main 历史收敛
+
+合并前已重新 fetch 并核对全部远端 heads。原 `production-operations-v1` 指向 `a1e4ec2180e35dae8370ea7952cec8435a8e6b66`。上表引用的另外三个 SHA 同时作为历史回查点。三个旧分支保留为历史归档，后续改动从 `main` 开始。
+
+原 main 独有四个提交逐项审计。保留生产树及两个分支的完整祖先历史。
+
+| 原 main 提交 | 处置 |
+| --- | --- |
+| `eb7e05c` | 保留内容相同的 005 迁移及迁移测试，Registry、通用依赖与经验提升实现留在历史。 |
+| `760a0ec` | 保留既有单 Worker 与绑定页面的只读观察，线程池派工、租约、预算预留、本地结果 schema 和关联 Broker 扩展留在历史。 |
+| `4e6d6fd` | 业务 CLI 沿用生产基线。Registry、team CLI 和控制台留在历史。 |
+| `60c3de5` | 升级前审计可从原提交查阅。 |
+
+两边的 `005.sql` Git blob 均为 `bcd6cbad8fa5a28fb2e0e5204a602e80d4a8bbde`。兼容表与原记录继续保留。历史派工记录由两个定时入口排除。

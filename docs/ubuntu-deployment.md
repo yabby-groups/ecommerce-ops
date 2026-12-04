@@ -20,6 +20,6 @@ Ubuntu Server 安装 GNOME、登录恢复及共享 Profile 快照见 [GNOME 工�
 
 ## V1.0 项目入口
 
-从 `production-operations-v1` 检出到运营主目录。运行 `bash deploy/ubuntu/setup.sh --mode desktop --plan`，核对路径与变更。GNOME 工作站使用 `bash deploy/ubuntu/bootstrap.sh` 安装桌面和菜单。已有 GNOME 的安装可使用 `setup.sh --mode desktop --existing-desktop --apply --install-operations`。Server 使用 `setup.sh --mode server --apply --install-operations`。安装运营单元后由操作员另行启用定时器。SSH 安装看到 WAITING_FOR_DESKTOP 时，从实际 GNOME 登录后启动运营 Chrome。 [现场验收](product-delivery.md)
+从 `main` 检出到运营主目录。运行 `bash deploy/ubuntu/setup.sh --mode desktop --plan`，核对路径与变更。GNOME 工作站使用 `bash deploy/ubuntu/bootstrap.sh` 安装桌面和菜单。已有 GNOME 的安装可使用 `setup.sh --mode desktop --existing-desktop --apply --install-operations`。Server 使用 `setup.sh --mode server --apply --install-operations`。安装运营单元后由操作员另行启用定时器。SSH 安装看到 WAITING_FOR_DESKTOP 时，从实际 GNOME 登录后启动运营 Chrome。 [现场验收](product-delivery.md)
 
 现有检出先执行 `git status --short`。有修改时在原检出保存版本和未跟踪文件，私有文件另存本地。请在独立检出比对同名修改，逐项移植需要保留的内容。避免用覆盖式检出、清理命令或重新初始化数据库解决冲突。迁移窗口排空运营、停止旧实例、备份工作区和业务库，按浏览器迁移手册处理 Profile。正式启用前确认菜单与 systemd 的 WorkingDirectory 均指向选定检出。

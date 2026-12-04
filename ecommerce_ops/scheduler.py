@@ -81,21 +81,22 @@ def enqueue(args):
 def recover():
     with db.connect() as connection:
         connection.execute("""UPDATE scheduled_tasks SET state='UNKNOWN', checkpoint='Review interrupted attempt'
-                              WHERE state='RUNNING'""")
-        connection.execute("UPDATE scheduled_attempts SET state='UNKNOWN' WHERE state='RUNNING'")
+                              WHERE state='RUNNING' AND agent IS NULL""")
+        connection.execute("UPDATE scheduled_attempts SET state='UNKNOWN' WHERE state='RUNNING' AND task_id IN (SELECT id FROM scheduled_tasks WHERE agent IS NULL)")
 
 
 def claim(day, max_runs, max_tokens):
     with db.connect() as connection:
         connection.execute("BEGIN IMMEDIATE")
         usage = connection.execute("""SELECT count(*), coalesce(sum(tokens),0),
-                                     count(*) - count(tokens) FROM scheduled_attempts WHERE day=?""",
+                                     count(*) - count(tokens) FROM scheduled_attempts WHERE day=? AND task_id IN
+                                     (SELECT id FROM scheduled_tasks WHERE agent IS NULL)""",
                                    (day,)).fetchone()
         if usage[0] >= max_runs or usage[1] >= max_tokens or usage[2]:
             return None
         task = connection.execute("""SELECT s.*, o.store_id, stores.external_id, stores.platform
                                     FROM scheduled_tasks s JOIN operation_tasks o USING(id)
-                                    JOIN stores ON stores.id=o.store_id WHERE s.state='PENDING' AND due<=?
+                                    JOIN stores ON stores.id=o.store_id WHERE s.state='PENDING' AND s.agent IS NULL AND due<=?
                                     ORDER BY priority DESC, due, s.id LIMIT 1""", (time.time(),)).fetchone()
         if not task:
             return None

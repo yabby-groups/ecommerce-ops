@@ -52,7 +52,7 @@ Ubuntu 安装可选择 `--migration-plan SOURCE MODE`。[浏览器迁移手册](
 在 Ubuntu 26.04 LTS amd64 上用有 sudo 权限的普通运营用户运行，Codex 可由部署入口安装。
 
 ```bash
-git clone --branch production-operations-v1 git@github.com:yabby-groups/ecommerce-ops.git
+git clone --branch main git@github.com:yabby-groups/ecommerce-ops.git
 cd ecommerce-ops
 bash deploy/ubuntu/bootstrap.sh --dry-run
 bash deploy/ubuntu/bootstrap.sh
