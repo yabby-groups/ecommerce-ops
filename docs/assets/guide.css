@@ -53,3 +53,12 @@ body, input {
   border-color: var(--guide-border);
   background: #f9fcfc;
 }
+.md-typeset > p > img {
+  border-radius: .6rem;
+  display: block;
+  margin: .5rem auto;
+}
+.md-typeset blockquote {
+  background: #edf6f5;
+  padding: .45rem .8rem;
+}

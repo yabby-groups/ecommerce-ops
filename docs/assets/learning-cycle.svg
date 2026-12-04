@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 380" role="img" aria-labelledby="title">
+  <title id="title">给通用能力补充企业资料，经真实任务、保存经验及复用验证改善方法</title>
+  <rect width="740" height="380" rx="20" fill="#eaf5ef"/>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#227368"/></marker></defs>
+  <g fill="none" stroke="#227368" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M227 76h37"/><path d="M469 76h38"/><path d="M608 110v118"/><path d="M510 266h-39"/><path d="M269 266h-38"/><path d="M133 229v-61h469v-54"/>
+  </g>
+  <g fill="#fffdf6" stroke="#b4d9ce">
+    <rect x="34" y="42" width="193" height="67" rx="12"/><rect x="271" y="42" width="198" height="67" rx="12"/><rect x="511" y="42" width="194" height="67" rx="12"/>
+    <rect x="34" y="232" width="193" height="67" rx="12"/><rect x="271" y="232" width="198" height="67" rx="12"/><rect x="511" y="232" width="194" height="67" rx="12"/>
+  </g>
+  <g font-family="Noto Sans CJK SC,PingFang SC,sans-serif" text-anchor="middle" font-size="22" fill="#153641">
+    <text x="130" y="83">初始通用能力</text><text x="370" y="83">理解企业资料</text><text x="608" y="83">执行真实任务</text>
+    <text x="130" y="273">验证与修订</text><text x="370" y="273">后续任务复用</text><text x="608" y="273">复核并保存经验</text>
+    <text x="360" y="151" font-size="18">把已验证的方法带回下一件业务</text>
+    <text x="370" y="345" font-size="18">资料与条件随任务更新 · 改善幅度以实测为准</text>
+  </g>
+</svg>

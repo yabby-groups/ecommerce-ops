@@ -24,3 +24,15 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory .runtime/docs/site
 | 公开数据和截图更新 | 保留日期、样本口径及来源，清理认证和企业资料 |
 
 提交前执行构建检查，核对移动端、图表、截图、PDF 目录及中文字体。保留已有历史报告及其日期。产品根本目标以项目所有者维护的原文为准。 [项目使命](https://github.com/yabby-groups/ecommerce-ops/blob/main/MISSION.md)
+
+## 版本和下载
+
+在仓库 GitHub Actions 中打开 **Product documentation**，选择所需提交的成功运行。在 Artifacts 下载整个网站包或 PDF 包。产物名包含完整 Git 提交，包中的 `downloads/version.json` 或 `version.json` 记录版本、提交和工作区是否有本地改动。解压网站包后可用前述本地服务浏览，站内下载与搜索随包离线使用。构建依赖、浏览器临时目录和产物均与业务运行分开。
+
+| 方式 | 适用情况与取舍 |
+| --- | --- |
+| GitHub Actions artifacts | 当前交付入口。沿用仓库的访问控制和产物保留期，每次构建可追溯到提交 |
+| GitHub Releases | 适合需要长期留存的批准版本，可上传两份 PDF 与版本清单 |
+| GitHub Pages 或已有静态托管 | 适合用固定网址阅读和搜索。发布前确认可访问范围、账号权限和更新方式 |
+
+当前工作流生成静态网站和 PDF 下载包。公开发布与托管配置由所有者决定。

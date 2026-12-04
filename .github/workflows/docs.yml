@@ -1,0 +1,35 @@
+name: Product documentation
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.16'
+          enable-cache: false
+      - name: Install Chinese print font
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - name: Build and validate site and PDFs
+        run: DOCS_CHROME="$(command -v google-chrome)" DOCS_CHROME_ARGS=--no-sandbox bash tools/docs/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecommerce-ops-docs-v2-${{ github.sha }}
+          path: .runtime/docs/site/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecommerce-ops-pdfs-v2-${{ github.sha }}
+          path: .runtime/docs/site/downloads/
+          if-no-files-found: error

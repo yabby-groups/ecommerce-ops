@@ -1,12 +1,17 @@
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
-import { readFile, mkdir, stat } from "node:fs/promises";
+import { readFile, mkdir, stat, writeFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import puppeteer from "puppeteer-core";
 
+const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const dirty = Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim());
+const version = { edition: "2.0", commit, dirty };
+const sources = JSON.parse(await readFile(".runtime/docs/sources.json", "utf8"));
 const site = resolve(".runtime/docs/site");
 const types = {
   ".css": "text/css", ".mjs": "text/javascript", ".js": "text/javascript",
-  ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json",
+  ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".pdf": "application/pdf",
 };
 
 const server = createServer(async (request, response) => {
@@ -24,14 +29,14 @@ const server = createServer(async (request, response) => {
 const editions = [
   {
     file: "whitepaper.pdf",
-    title: "从 AI Agent 到企业数字员工",
+    title: "企业数字员工与数字团队",
     subtitle: "Ecommerce Ops 产品白皮书",
     description: "面向企业经营者、潜在客户与合作伙伴",
-    paths: ["product/whitepaper/", "principles/", "architecture/", "workflows/", "product/value/", "cases/", "cases/evidence/", "reference/verification/"],
+    paths: ["product/whitepaper/", "product/scenarios/", "cases/outcomes/", "product/learning/", "product/value/", "architecture/", "reference/verification/"],
   },
   {
     file: "user-manual.pdf",
-    title: "Ecommerce Ops 用户操作手册",
+    title: "用户操作手册",
     subtitle: "从交代第一项任务到持续运营",
     description: "面向电商、外贸、销售、营销人员与 Agent 主机用户",
     paths: ["guide/"],
@@ -46,6 +51,7 @@ const origin = "http://127.0.0.1:" + server.address().port;
 const stylesheet = await readFile(new URL("./print.css", import.meta.url), "utf8");
 const out = resolve(site, "downloads");
 await mkdir(out, { recursive: true });
+await writeFile(resolve(out, "version.json"), JSON.stringify(version, null, 2) + "\n");
 let browser;
 const endpoint = process.env.DOCS_CHROME_URL;
 try {
@@ -56,12 +62,27 @@ try {
   const source = await browser.newPage();
   const print = await browser.newPage();
   await source.bringToFront();
+  let diagrams = 0;
+  for (const path of Object.keys(sources)) {
+    const response = await source.goto(origin + "/" + path);
+    if (!response.ok()) throw new Error(`Cannot load ${path}`);
+    await source.waitForFunction(() => document.documentElement.dataset.diagramsReady === "true", { polling: 100 });
+    diagrams += await source.evaluate(() => document.querySelectorAll(".mermaid svg").length);
+    await source.evaluate(() => document.querySelectorAll(".md-content img").forEach((image) => { image.loading = "eager"; }));
+    await source.waitForFunction(() => [...document.querySelectorAll(".md-content img")].every((image) => image.complete), { polling: 100 });
+    const errors = await source.evaluate(() => [...document.querySelectorAll(".mermaid, .md-content img")].filter((node) =>
+      node.matches("img") ? node.complete && !node.naturalWidth : !node.querySelector("svg") || node.querySelector(".error-icon")
+    ).map((node) => node.getAttribute("src") || node.textContent.slice(0, 80)));
+    if (errors.length) throw new Error(`${path}: ${errors.join(", ")}`);
+  }
+  console.log(`${diagrams} Mermaid diagrams rendered`);
+  await source.bringToFront();
   for (const edition of editions) {
     const sections = [];
     for (const [index, path] of edition.paths.entries()) {
       await source.goto(origin + "/" + path, { waitUntil: "networkidle0" });
       await source.waitForFunction(() => document.documentElement.dataset.diagramsReady === "true", { polling: 100 });
-      const fragment = await source.evaluate((index, paths) => {
+      const fragment = await source.evaluate((index, paths, sources, commit) => {
         const article = document.querySelector(".md-content__inner").cloneNode(true);
         article.querySelectorAll(".headerlink, .md-clipboard").forEach((node) => node.remove());
         for (const node of article.querySelectorAll("[id]")) node.id = `p${index}-${node.id}`;
@@ -82,11 +103,12 @@ try {
           if (target >= 0) {
             link.setAttribute("href", url.hash ? `#p${target}-${decodeURIComponent(url.hash.slice(1))}` : `#section-${target}`);
           } else if (url.pathname.startsWith("/downloads/")) {
-            link.parentElement.hidden = true;
+            link.hidden = true;
           } else {
-            const slug = url.pathname.replace(/^\//, "").replace(/\/$/, "");
-            link.href = "https://github.com/yabby-groups/ecommerce-ops/blob/main/docs/" +
-              (slug.includes("/") ? slug + "/index.md" : slug + ".md") + url.hash;
+            const source = sources[url.pathname.slice(1)];
+            if (!source) throw new Error("Missing source mapping for " + url.pathname);
+            link.href = "https://github.com/yabby-groups/ecommerce-ops/blob/" +
+              commit + "/docs/" + source + url.hash;
           }
         }
         for (const image of article.querySelectorAll("img[src]")) {
@@ -98,19 +120,23 @@ try {
         const failedDiagrams = [...article.querySelectorAll(".mermaid")].filter((item) =>
           !item.querySelector("svg") || item.querySelector(".error-icon")).length;
         return { html: article.innerHTML, headings, failedDiagrams };
-      }, index, edition.paths);
+      }, index, edition.paths, sources, commit);
       if (fragment.failedDiagrams) throw new Error(`Invalid Mermaid in ${path}`);
       sections.push(fragment);
     }
     await print.setContent('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><body></body></html>');
     await print.addStyleTag({ content: stylesheet });
-    await print.evaluate(({ title, subtitle, description }, sections) => {
+    await print.evaluate(({ title, subtitle, description, file }, sections, version, coverImage) => {
       document.title = subtitle;
       const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
       const cover = element("section", "");
       cover.className = "cover";
       cover.append(element("p", "Ecommerce Ops 产品与实践指南"), element("h1", title), element("h2", subtitle), element("p", description));
-      const edition = element("p", "证据基线 · 2026-12-04");
+      const image = element("img", "");
+      image.src = coverImage;
+      image.alt = "企业数字团队工作场景示意";
+      cover.append(image);
+      const edition = element("p", "文档 V" + version.edition + " · " + version.commit.slice(0, 12) + (version.dirty ? " · 本地预览" : ""));
       edition.className = "edition";
       cover.append(edition);
       const toc = element("nav", "");
@@ -123,23 +149,25 @@ try {
         const item = element("li", "");
         item.append(linkTo(headings[0].text, "section-" + index));
         const chapters = element("ul", "");
-        for (const { id, text } of headings.slice(1).filter(({ text }) => /^\d{2}\b/.test(text))) {
+        for (const { id, text } of headings.slice(1).filter(({ id }) => id && !id.endsWith("-downloads"))) {
           const chapter = element("li", "");
           chapter.append(linkTo(text, id));
           chapters.append(chapter);
         }
-        if (chapters.childElementCount) item.append(chapters);
+        if (file === "user-manual.pdf" && chapters.childElementCount) item.append(chapters);
         list.append(item);
         const section = element("section", "");
         section.id = "section-" + index;
         section.className = "section";
+        if (file === "whitepaper.pdf" && index === 2) section.classList.add("outcomes");
         section.innerHTML = html;
         document.body.append(section);
       }
-    }, edition, sections);
+    }, edition, sections, version, origin + "/assets/team-workbench.svg");
     await print.waitForFunction(() => Array.from(document.images).every((image) => image.complete), { polling: 100 });
     const broken = await print.evaluate(() => Array.from(document.images).filter((image) => image.naturalWidth === 0).map((image) => image.src));
     if (broken.length) throw new Error("Missing images: " + broken.join(", "));
+    await print.evaluate(() => document.fonts.ready.then(() => true));
     await print.pdf({
       path: resolve(out, edition.file),
       preferCSSPageSize: true,

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" role="img" aria-labelledby="title">
+  <title id="title">负责人在数字团队的经营工作台检查交付</title>
+  <rect width="880" height="350" rx="22" fill="#eaf5ef"/>
+  <circle cx="750" cy="104" r="66" fill="#f9ddb0"/>
+  <path d="M0 288 Q240 239 428 280 T880 273 V350H0Z" fill="#c1e5d8"/>
+  <rect x="251" y="42" width="405" height="227" rx="18" fill="#153641"/>
+  <rect x="269" y="59" width="369" height="190" rx="9" fill="#fffdf6"/>
+  <g font-family="Noto Sans CJK SC,PingFang SC,sans-serif" text-anchor="middle" font-size="19" fill="#153641">
+    <text x="453" y="93" font-size="23" font-weight="bold">本周试样决定</text>
+    <g fill="#d6eee3">
+      <rect x="284" y="109" width="105" height="114" rx="10"/>
+      <rect x="400" y="109" width="105" height="114" rx="10"/>
+      <rect x="516" y="109" width="105" height="114" rx="10"/>
+    </g>
+    <text x="336" y="205">市场样本</text><text x="452" y="205">商品草稿</text><text x="568" y="205">审核待办</text>
+  </g>
+  <g stroke="#227368" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M313 169h48m-43-6v-17m16 17v-27m16 27v-36"/>
+    <path d="M435 129h25l10 10v33h-35zm8 22h19m-19 10h19"/>
+    <path d="M550 150l13 13 24-30"/>
+  </g>
+  <path d="M431 269h47l12 28h-70Z" fill="#153641"/>
+  <path d="M44 298h794" stroke="#227368" stroke-width="9" stroke-linecap="round"/>
+  <path d="M72 289q5-78 76-78 65 0 75 78Z" fill="#227368"/>
+  <path d="M154 228l49 25 67-23" stroke="#227368" stroke-width="20" fill="none" stroke-linecap="round"/>
+  <circle cx="148" cy="176" r="34" fill="#d58f65"/>
+  <path d="M113 180q-11-51 37-45 32 1 33 35-24-2-45-14-9 19-25 24" fill="#153641"/>
+  <path d="M706 290v-84h92v84" fill="#fffdf6" stroke="#227368" stroke-width="4"/>
+  <path d="M724 226h54m-54 17h54m-54 17h35" stroke="#227368" stroke-width="4" stroke-linecap="round"/>
+</svg>

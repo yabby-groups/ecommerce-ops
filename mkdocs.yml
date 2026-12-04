@@ -42,14 +42,20 @@ extra_javascript:
     type: module
 nav:
   - 指南首页: index.md
+  - 认识产品:
+      - 三分钟快速认识: product/quick-start.md
+      - 十五分钟产品介绍: product/whitepaper.md
+      - 业务场景: product/scenarios.md
+      - 长期积累: product/learning.md
+      - 完整章节索引: reference/chapters.md
   - 一 · 产品理念: principles/index.md
   - 二 · 核心原理与架构: architecture/index.md
   - 三 · 工作流与自主运营: workflows/index.md
   - 四 · 模式比较与企业价值: product/value.md
   - 五 · 实际业务案例: cases/index.md
+  - 业务成果展示: cases/outcomes.md
   - 六 · 用户操作手册: guide/index.md
   - 七 · 安装与技术手册: deployment/index.md
-  - 白皮书与下载: product/whitepaper.md
   - 技术参考与历史证据:
       - 能力验收: reference/verification.md
       - 文档维护: reference/maintenance.md

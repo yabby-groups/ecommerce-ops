@@ -45,3 +45,11 @@ img, svg { max-width: 100%; height: auto; }
 figure { margin: 1em 0; }
 figcaption { font-size: 9pt; color: #425963; }
 .headerlink, .md-clipboard { display: none; }
+.cover { padding-top: 19mm; }
+.cover h1 { margin-top: 10mm; font-size: 34pt; }
+.cover img { display: block; width: 100%; border-radius: 3mm; margin: 8mm 0; }
+.cover .edition { margin-top: 9mm; }
+.toc li { margin: .12em 0; }
+[hidden] { display: none !important; }
+.outcomes img { display: block; max-height: 83mm; width: auto; margin: auto; }
+.outcomes p:has(img) { break-after: avoid; }

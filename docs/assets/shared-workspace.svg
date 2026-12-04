@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-labelledby="title">
+  <title id="title">人和 Agent 在受授权的运营浏览器内使用各自标签页</title>
+  <rect width="760" height="260" rx="20" fill="#eaf5ef"/>
+  <g font-family="Noto Sans CJK SC,PingFang SC,sans-serif" text-anchor="middle" fill="#153641" font-size="23">
+    <text x="380" y="43" font-weight="bold">同一运营 Chrome</text>
+    <rect x="48" y="65" width="664" height="147" rx="14" fill="#153641"/>
+    <rect x="64" y="84" width="306" height="107" rx="10" fill="#fff5de"/>
+    <rect x="390" y="84" width="306" height="107" rx="10" fill="#d6eee3"/>
+    <text x="217" y="123">操作员标签页</text><text x="543" y="123">Agent 任务标签页</text>
+    <text x="217" y="160" font-size="19">确认账号 · 接手验证</text><text x="543" y="160" font-size="19">查看授权页面 · 保存依据</text>
+    <text x="380" y="244" font-size="18">交接时暂停、确认在途结束，再核对当前页面</text>
+  </g>
+</svg>
