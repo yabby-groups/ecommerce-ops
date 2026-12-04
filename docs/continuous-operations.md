@@ -22,11 +22,17 @@ Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单�
 
 入口优先从 SQLite 选择一条到期的 L0/L1 任务。旧队列管理的任务继续归旧队列。日、周和按需入口共享任务状态及运行锁。续做时返回 CONTINUE，第二行单独写 YYYY-MM-DD，SQLite 保存到期日和回执路径。等待人工时返回 WAITING_FOR_HUMAN，任务退出自动选择，其他任务继续可选。人工完成所需步骤后，使用 `python -m ecommerce_ops task resume TASK_ID` 释放该任务，下一轮从原回执续做。模型或回执失败时保留原检查点并更新排序时间，下一轮优先处理更早的到期任务。
 
-Codex 使用 workspace-write 沙盒，从本轮的 `.runtime/operations/<轮次>/artifacts/` 启动并在其中保存业务文件。Shell 网络访问关闭，项目 Chrome MCP 停用。任务动作以 `public-research ` 开头时才启用 Codex 原生实时网页搜索。使用此入口前需在目标运行环境核对供应商支持及运行时工具范围。
+Codex 使用 workspace-write 沙盒，从本轮的 `.runtime/operations/<轮次>/artifacts/` 启动并在其中保存业务文件。启动参数要求禁止 Shell 联网并停用项目 Chrome MCP。该沙盒仍可读取成果目录外的文件。无人值守启用前，Codex 在目标主机用合成数据核对网络、文件读取、写入及继承工具边界。任务动作以 `public-research ` 开头时才请求启用 Codex 原生实时网页搜索。
 
 SQLite 回执在状态行及可选日期后附一份 JSON 对象。任务 ID 通过 `task_id` 核对。完成回执还需填写 `result`、`evidence` 和 `artifacts`。成果路径以本轮 artifacts 目录为起点。入口支持非空 UTF-8 Markdown、文本、可解析 JSON 和含数据行的 CSV。任务动作以 `verify-only ` 开头时，可凭具体观察和依据提交空成果数组。Codex 对照任务检查内容和来源，入口检查字段、目录和格式。SQLite 只在任务仍匹配原快照时写回。
 
 当没有到期 SQLite 任务，入口按原有简报和公司、跟进或周指标清单执行。简报检查点仍按入口和简报摘要保存。到期后引用上次回执，WAITING_FOR_HUMAN 等待输入变化。保留简报直至完成。按需入口需要再次触发。
+
+## 公开研究与经验复核
+
+告诉 Codex 可以查哪些公开资料，或者指定仅查本地资料。原生搜索由结构化工具事件及返回内容确认。没有原生搜索时，可由 Codex 在独立公开读取环境获取指定的公开网页，把 URL、日期和摘录整理成任务可读的证据。公开读取环境使用无登录状态，查询只含授权的公开信息。商业账户的读取范围单独授权，对外写入沿用原操作审批流程。
+
+有可复用经验时，Codex 将候选条目随本轮成果保存。候选包含任务 ID、实际成果、证据、适用条件和复核点。告诉 Codex 哪条经验已确认，或要求依据实际复现结果复核。Codex 核实来源后将通过的经验保存到本地工作区知识目录，后续任务按主题查阅并在回执中记录如何使用。候选留在原成果目录供复核。
 
 ## Ubuntu 一次人工验收
 
