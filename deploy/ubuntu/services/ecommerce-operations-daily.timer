@@ -2,7 +2,7 @@
 Description=Ecommerce daily operations
 
 [Timer]
-OnCalendar=*-*-* 09:00:00
+OnCalendar=hourly
 Persistent=true
 Unit=ecommerce-operations@daily.service
 

@@ -16,7 +16,7 @@ systemctl list-timers 'ecommerce-operations-*'
 journalctl -u 'ecommerce-operations@*'
 ```
 
-Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单元。安装与定时启用分别执行。每日默认 09:00，周复盘默认周一 10:00，按主机时区执行。调整时间可用 systemd timer drop-in 先清空再指定 `OnCalendar`。磁盘上的系统单元和 `Persistent=true` 支持重启后恢复及补跑，复验以目标主机为准。停用用 `sudo systemctl disable --now` 加对应 timer 名称。
+Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单元。安装与定时启用分别执行。daily 入口每小时检查一次，每次领取一条到期任务，原有简报和输入清单仍按日去重。周复盘默认周一 10:00，按主机时区执行。调整时间可用 systemd timer drop-in 先清空再指定 `OnCalendar`。磁盘上的系统单元和 `Persistent=true` 支持重启后恢复及补跑，复验以目标主机为准。停用用 `sudo systemctl disable --now` 加对应 timer 名称。
 
 创建 `.runtime/operations/paused` 暂停新轮次，在途轮次自然完成。删除该文件恢复已有排程。暂停期间跳过的轮次可使用按需入口补做。必要时运行 `bash deploy/ubuntu/operations-cycle.sh on-demand`。所有入口共享一把锁。每轮最多 10 分钟。systemd 对失败或入口忙碌每隔 5 分钟重试，一小时内最多启动三次。非交互式服务使用运营用户的 Bash 启动环境和既有供应商认证。
 
