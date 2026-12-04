@@ -58,6 +58,8 @@ nav:
   - 七 · 安装与技术手册: deployment/index.md
   - 技术参考与历史证据:
       - 能力验收: reference/verification.md
+      - 自然语言操作验收: reference/natural-language-acceptance.md
+      - 自然语言任务执行参考: reference/codex-operations.md
       - 文档维护: reference/maintenance.md
       - 文档验收: reference/documentation-review.md
       - 企业接入验收: product-delivery.md

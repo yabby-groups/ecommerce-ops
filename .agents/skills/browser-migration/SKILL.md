@@ -11,3 +11,5 @@ description: 在 macOS、Windows 或 Ubuntu 上确认运营 Chrome，并用官�
 - Import 先预览、确认目标和指纹，再通过 Chrome 导入增量 HTML。重新预览核对缺项。用独立批次文件夹恢复。
 - 仅处理用户挑选的运营资料。迁移输入和业务备份排除浏览器凭据、完整 Profile 和系统凭据。
 - 用实际后台页面逐店核对会话和权限。记录 `UNKNOWN` 或 `WAITING_FOR_HUMAN` 及后续动作，只保存非敏感证据。
+
+Codex 执行计划、导入与验证。用户确认资料范围，并在官方界面完成要求的认证或授权。
