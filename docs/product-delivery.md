@@ -13,7 +13,7 @@
 | STORE_CONNECTED | UNKNOWN。待操作员登录并核对真实店铺。 |
 | LIVE_OPERATIONS_VERIFIED | UNKNOWN。待真实业务成果及跟进证据。 |
 
-历史证据及兼容性记录见 [生产收敛审计](production-v1-convergence.md)。正式浏览器切换与 main 合并以通用真人联合验收及部署验收为放行条件。企业和店铺接入可独立推进。
+历史证据及兼容性记录见 [生产收敛审计](production-v1-convergence.md)。源码已收敛到 `main`。正式浏览器切换仍以真人联合验收及部署验收为放行条件。企业和店铺接入可独立推进。待验项随实际接入或启用补证。
 
 ## 一次现场验收
 
