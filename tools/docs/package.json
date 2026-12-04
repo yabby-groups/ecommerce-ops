@@ -1,0 +1,10 @@
+{
+  "name": "ecommerce-ops-docs",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "agent-browser": "0.45.0",
+    "mermaid": "12.4.1",
+    "puppeteer-core": "26.0.0"
+  }
+}

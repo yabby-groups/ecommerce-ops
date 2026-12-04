@@ -1,0 +1,55 @@
+:root {
+  --md-primary-fg-color: #102d38;
+  --md-accent-fg-color: #007f73;
+  --md-typeset-a-color: #006e65;
+  --guide-ink: #142e3a;
+  --guide-border: #d6e6e5;
+}
+body, input {
+  font-family: "Inter", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.md-typeset {
+  line-height: 1.82;
+}
+.md-typeset h1, .md-typeset h2, .md-typeset h3 {
+  color: var(--guide-ink);
+  font-weight: 700;
+  line-height: 1.32;
+}
+.md-typeset h2 {
+  border-bottom: 1px solid var(--guide-border);
+  padding-bottom: .38em;
+}
+.md-typeset .mermaid {
+  background: #f5faf9;
+  border: 1px solid var(--guide-border);
+  border-radius: .5rem;
+  margin: 1.3em 0 .6em;
+  overflow-x: auto;
+  padding: .65rem;
+  text-align: center;
+}
+.md-typeset .mermaid svg {
+  display: block;
+  height: auto;
+  margin: auto;
+}
+.md-typeset .mermaid svg[data-wide] {
+  min-width: 25rem;
+}
+.md-typeset table:not([class]) th {
+  background: #edf6f5;
+  color: var(--guide-ink);
+}
+.md-typeset figure {
+  max-width: 100%;
+}
+.md-typeset figcaption {
+  color: #425963;
+  font-style: normal;
+}
+.md-typeset .grid.cards > ul > li {
+  border-radius: .5rem;
+  border-color: var(--guide-border);
+  background: #f9fcfc;
+}

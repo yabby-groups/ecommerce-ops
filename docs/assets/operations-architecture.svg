@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="title desc">
+  <title id="title">Ubuntu 上的业务运行路径</title>
+  <desc id="desc">交互 Codex 与系统服务分别使用本地业务资料，运营 Chrome 接收经授权的交互操作。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#46777b"/>
+    </marker>
+  </defs>
+  <rect width="760" height="360" rx="20" fill="#f3faf8"/>
+  <g fill="#e2f2ef" stroke="#6ea49d" stroke-width="1.5">
+    <rect x="36" y="30" width="302" height="62" rx="10"/>
+    <rect x="422" y="30" width="302" height="62" rx="10"/>
+    <rect x="36" y="147" width="302" height="62" rx="10"/>
+    <rect x="422" y="147" width="302" height="62" rx="10"/>
+    <rect x="36" y="265" width="302" height="62" rx="10"/>
+    <rect x="422" y="265" width="302" height="62" rx="10"/>
+  </g>
+  <g fill="none" stroke="#46777b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M187 94 V142"/>
+    <path d="M573 94 V142"/>
+    <path d="M187 211 V261"/>
+    <path d="M573 211 V261"/>
+    <path d="M337 193 H360 V296 H418"/>
+  </g>
+  <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle" font-size="17" fill="#142e3a">
+    <text x="187" y="66">业务人员与原生岗位</text>
+    <text x="573" y="66">systemd 排程或按需运行</text>
+    <text x="187" y="183">交互式 Codex</text>
+    <text x="573" y="183">隔离轮次的后台 Codex</text>
+    <text x="187" y="290">运营 Chrome 与 Profile</text>
+    <text x="187" y="313" font-size="13">当前 MCP · 联合验收 agent-browser</text>
+    <text x="573" y="290">SQLite 与本地业务文件</text>
+    <text x="573" y="313" font-size="13">任务状态 · 回执 · workspace · artifacts</text>
+  </g>
+</svg>

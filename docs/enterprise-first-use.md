@@ -19,4 +19,4 @@
 | 企业知识和实证经验 | `workspace/company.md`、`workspace/knowledge/` |
 | 后台历史与模型运行回执 | `.runtime/operations/<轮次>/` |
 
-草稿和报告按用途使用 Markdown、CSV、Excel、PDF 或 Word。企业原件、回执、店铺资料及工作区都留在本地。外部商业操作遵循项目的授权规则。 [权限](../workflows/permissions.md)
+草稿和报告按用途使用 Markdown、CSV、Excel、PDF 或 Word。企业原件、回执、店铺资料及工作区都留在本地。外部商业操作遵循项目的授权规则。 [权限](https://github.com/yabby-groups/ecommerce-ops/blob/main/workflows/permissions.md)

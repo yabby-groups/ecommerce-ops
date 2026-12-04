@@ -2,7 +2,7 @@
 
 Server 的 `start.sh` 启动虚拟桌面、共享 Chrome 和调度器。Desktop 的 `start.sh` 从当前活动图形会话启动共享 Chrome 和调度器。默认 `stop.sh` 停止调度器，`restart.sh` 重启调度器。传入 `--all` 同时操作 Chrome 及其托管服务。Desktop 保持原生桌面运行。`status.sh` 查看服务及任务状态，`doctor.sh` 核查回环监听、实例归属和认证。
 
-使用现有 `python -m ecommerce_ops store register` 登记店铺，按 [适配器说明](../platforms/README.md) 配置本地文件。远程登录后，在专用 Chrome 打开唯一一个精确匹配适配器的 HTTPS 标签页，并人工核对店铺。 [运营计划模板](../deploy/ubuntu/templates/operations-plan.md)
+使用现有 `python -m ecommerce_ops store register` 登记店铺，按 [适配器说明](https://github.com/yabby-groups/ecommerce-ops/blob/main/platforms/README.md) 配置本地文件。远程登录后，在专用 Chrome 打开唯一一个精确匹配适配器的 HTTPS 标签页，并人工核对店铺。 [运营计划模板](https://github.com/yabby-groups/ecommerce-ops/blob/main/deploy/ubuntu/templates/operations-plan.md)
 
 ```bash
 .venv/bin/python -m ecommerce_ops.host queue add daily STORE https://HOST/approved-page --period 86400 --priority 20

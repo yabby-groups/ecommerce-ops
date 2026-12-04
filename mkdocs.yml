@@ -1,0 +1,65 @@
+site_name: 从 AI Agent 到企业数字员工
+site_description: Ecommerce Ops 产品与实践指南
+site_dir: .runtime/docs/site
+theme:
+  name: material
+  language: zh
+  font: false
+  palette:
+    primary: custom
+    accent: teal
+  features:
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+plugins:
+  - search:
+      lang: [zh, en]
+validation:
+  nav:
+    omitted_files: ignore
+  links:
+    anchors: warn
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: guide-diagram-source
+          format: !!python/name:pymdownx.superfences.fence_code_format
+extra_css:
+  - assets/guide.css
+extra_javascript:
+  - assets/vendor/mermaid.min.js
+  - path: assets/diagrams.mjs
+    type: module
+nav:
+  - 指南首页: index.md
+  - 一 · 产品理念: principles/index.md
+  - 二 · 核心原理与架构: architecture/index.md
+  - 三 · 工作流与自主运营: workflows/index.md
+  - 四 · 模式比较与企业价值: product/value.md
+  - 五 · 实际业务案例: cases/index.md
+  - 六 · 用户操作手册: guide/index.md
+  - 七 · 安装与技术手册: deployment/index.md
+  - 白皮书与下载: product/whitepaper.md
+  - 技术参考与历史证据:
+      - 能力验收: reference/verification.md
+      - 文档维护: reference/maintenance.md
+      - 文档验收: reference/documentation-review.md
+      - 企业接入验收: product-delivery.md
+      - 持续运营参考: continuous-operations.md
+      - 全渠道业务运营: business-operations.md
+      - 浏览器资料迁移: browser-migration.md
+      - Ubuntu 部署: ubuntu-deployment.md
+      - 历史业务实证: business-evidence-v1.md
+      - 历史收敛审计: production-v1-convergence.md
+hooks:
+  - tools/docs/mkdocs_hook.py

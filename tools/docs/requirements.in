@@ -1,0 +1,4 @@
+mkdocs-material==9.7.6
+pypdf==6.12.2
+
+jieba==0.42.1

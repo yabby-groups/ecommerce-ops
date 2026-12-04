@@ -2,7 +2,7 @@
 
 ## 运营工作台
 
-先明确本次业务决策，再填企业资料与任务模板。用 `python -m ecommerce_ops business plan WORKFLOW PLATFORM` 获取已有流程。店铺、商品、客户、报价和跟进去已有 SQLite 业务入口查询和记录。素材与原始作业结果存入本地工作区。 [业务入口](business-operations.md) · [企业资料模板](../knowledge/templates/company.md) · [任务记录模板](../knowledge/templates/task.md)
+先明确本次业务决策，再填企业资料与任务模板。用 `python -m ecommerce_ops business plan WORKFLOW PLATFORM` 获取已有流程。店铺、商品、客户、报价和跟进去已有 SQLite 业务入口查询和记录。素材与原始作业结果存入本地工作区。 [业务入口](business-operations.md) · [企业资料模板](https://github.com/yabby-groups/ecommerce-ops/blob/main/knowledge/templates/company.md) · [任务记录模板](https://github.com/yabby-groups/ecommerce-ops/blob/main/knowledge/templates/task.md)
 
 每日按店铺授权和到期事项检查商品、库存、客户、询盘、重点竞品、内容计划及审批。记录来源、观测时间、负责人和处理期限。按异常和截止时间排序，无任务或无新增资料时允许跳过。每周同口径复核经营表现、商品、市场变化、客户开发、商机、内容及遗留问题，给出下周负责人、复核时间和指标。Ubuntu 后台定时入口用于本地读取和草稿。持续运营与现场验收见 [运营手册](continuous-operations.md)。
 
@@ -16,7 +16,7 @@
 | B 外贸客户开发 | 外贸运营 → 客户开发 → 客服与销售跟进 → 运营审核 | 厂商角色、官网证据、联系政策、CRM 候选及跟进 |
 | C 店铺经营优化 | 电商运营 → 数据分析 → 运营审核 | 店铺身份、商品和经营证据、竞品差异、优化稿及基于真实成本的利润 |
 
-A 可先从公开资料形成市场决策，B 可先交企业审核的本地名单。C 缺授权店铺时可以交公开商品页优化草稿，经营分析和单位利润按缺项记录。按目标平台单独核对实际读写权限。每次任务保存耗时、实际模型用量、人工参与和同任务人工基线，缺测写 UNKNOWN。 [权限规则](../workflows/permissions.md)
+A 可先从公开资料形成市场决策，B 可先交企业审核的本地名单。C 缺授权店铺时可以交公开商品页优化草稿，经营分析和单位利润按缺项记录。按目标平台单独核对实际读写权限。每次任务保存耗时、实际模型用量、人工参与和同任务人工基线，缺测写 UNKNOWN。 [权限规则](https://github.com/yabby-groups/ecommerce-ops/blob/main/workflows/permissions.md)
 
 ## Ubuntu 人工联合验收
 

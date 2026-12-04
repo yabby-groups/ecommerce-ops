@@ -11,3 +11,7 @@ __pycache__/
 !deploy/ubuntu/host.env.example
 
 /tools/browser-evaluation/node_modules/
+
+/tools/docs/node_modules/
+/docs/assets/vendor/
+/docs/downloads/

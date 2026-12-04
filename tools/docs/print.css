@@ -1,0 +1,47 @@
+@page { size: A4; margin: 17mm 16mm 19mm; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #142e3a;
+  font: 11pt/1.67 "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere;
+}
+.cover {
+  background: #102d38;
+  border-radius: 4mm;
+  break-after: page;
+  color: #fff;
+  min-height: 237mm;
+  padding: 29mm 15mm;
+}
+.cover p { color: #e0f4ed; max-width: 120mm; }
+.cover h1 { font-size: 39pt; line-height: 1.22; margin: 17mm 0 5mm; }
+.cover .edition {
+  border-top: 1px solid #6ea49d;
+  margin-top: 26mm;
+  padding-top: 6mm;
+}
+.toc { break-after: page; }
+.toc ol { padding-left: 1em; }
+.toc li { margin: .3em 0; }
+.toc > ol > li { margin-bottom: .9em; }
+.section + .section { break-before: page; }
+h1 { font-size: 24pt; line-height: 1.25; }
+h2 { font-size: 16pt; border-bottom: 1px solid #d6e6e5; padding-bottom: .24em; }
+h3 { font-size: 12pt; }
+h1, h2, h3, caption { break-after: avoid; }
+h2, h3 { margin: 1.1em 0 .4em; }
+p, ul, ol { margin: .5em 0; orphans: 3; widows: 3; }
+a { color: #006e65; text-decoration: underline; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 1em 0; }
+th, td { border: 1px solid #c9dddc; padding: 5pt; text-align: left; vertical-align: top; }
+th { background: #e7f4f1; }
+tr, pre, figure, .mermaid, .admonition { break-inside: avoid; }
+pre { white-space: pre-wrap; background: #f1f6f6; padding: .75em; }
+code { font-size: .88em; }
+img, svg { max-width: 100%; height: auto; }
+.mermaid { text-align: center; background: #f5faf9; padding: .45em; border-radius: .3em; }
+.mermaid svg { max-height: 120mm; }
+figure { margin: 1em 0; }
+figcaption { font-size: 9pt; color: #425963; }
+.headerlink, .md-clipboard { display: none; }

@@ -1,5 +1,7 @@
 # ecommerce-ops
 
+[《从 AI Agent 到企业数字员工》产品与实践指南](docs/index.md) · [本地文档站和 PDF 构建](docs/reference/maintenance.md)
+
 ecommerce-ops 从正式分支 `main` 开展企业运营，默认进入运营模式。Codex 原生岗位和项目级 Skills 用于执行真实业务任务。项目定位与工作边界见 [项目根本目标](MISSION.md) 和 [Agent 工作规则](AGENTS.md)。Ubuntu 联合验收使用 agent-browser 0.45.0 和现有可见 Chrome。既有 Chrome DevTools MCP 入口保留到联合验收通过。Python CLI 管理本地环境、浏览器和 SQLite，SQLite 快照用于跨电脑迁移。
 
 ## 企业首次使用
