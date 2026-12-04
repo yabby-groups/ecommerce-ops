@@ -1,5 +1,7 @@
 """Select actionable inputs for the Ubuntu operations cycle without loading a model."""
 
+import csv
+import io
 import json
 import sys
 from contextlib import closing
@@ -47,20 +49,58 @@ def select_task(selection):
             return
 
 
+def validate_completion(task, result, receipt):
+    artifacts = receipt.get("artifacts")
+    if not isinstance(artifacts, list) or (not artifacts and not task["action"].startswith("verify-only ")):
+        raise ValueError("The task requires a deliverable")
+    for field in ("result", "evidence"):
+        if not isinstance(receipt.get(field), str) or not receipt[field].strip():
+            raise ValueError(f"Missing completion {field}")
+    directory = result.parent.resolve() / "artifacts"
+    for name in artifacts:
+        path = (directory / name).resolve()
+        if Path(name).is_absolute() or not path.is_relative_to(directory) or directory.is_symlink() or not path.is_file():
+            raise ValueError(f"Invalid deliverable path: {name}")
+        content = path.read_text(encoding="utf-8")
+        if not content.strip() or "\0" in content:
+            raise ValueError(f"Empty or invalid deliverable: {name}")
+        if path.suffix.lower() == ".csv":
+            rows = list(csv.reader(io.StringIO(content), strict=True))
+            if len(rows) < 2 or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
+                raise ValueError(f"CSV needs a header and data rows: {name}")
+        elif path.suffix.lower() == ".json":
+            if not json.loads(content):
+                raise ValueError(f"Empty JSON deliverable: {name}")
+        elif path.suffix.lower() not in {".md", ".txt"}:
+            raise ValueError(f"Unsupported automatic deliverable format: {name}")
+
+
 def finish_task(selection, result):
     task = json.loads(selection.read_text(encoding="utf-8"))
-    with result.open(encoding="utf-8") as stream:
-        status = stream.readline().strip()
-        due = stream.readline().strip()
+    status, _, body = result.read_text(encoding="utf-8").partition("\n")
+    due = ""
+    if status == "CONTINUE":
+        due, _, body = body.partition("\n")
+    receipt = json.loads(body)
+    if not isinstance(receipt, dict) or receipt.get("task_id") != task["id"]:
+        raise ValueError("Receipt must identify the selected task")
+    if status == "COMPLETE":
+        validate_completion(task, result, receipt)
     state = {"COMPLETE": "completed", "CONTINUE": "in_progress",
              "WAITING_FOR_HUMAN": "waiting_for_human"}[status]
     checkpoint = f"operations-continue {date.fromisoformat(due).isoformat()} {result}" if status == "CONTINUE" else str(result)
+    update_task(task, state, checkpoint)
+
+
+def update_task(task, state, checkpoint):
     with closing(connect(database.resolve().as_uri() + "?mode=rw", uri=True)) as db, db:
         changed = db.execute(
             "UPDATE operation_tasks AS t SET state=?, checkpoint=?, "
             "updated=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND updated=? "
-            "AND state=? AND checkpoint=? AND " + TASK_FILTER + queue_filter(db),
-            (state, checkpoint, task["id"], task["updated"], task["state"], task["checkpoint"]),
+            "AND state=? AND checkpoint=? AND store_id=? AND target=? AND action=? AND impact=? AND level=? AND "
+            + TASK_FILTER + queue_filter(db),
+            (state, checkpoint, *(task[key] for key in
+              ("id", "updated", "state", "checkpoint", "store_id", "target", "action", "impact", "level"))),
         )
         if changed.rowcount != 1:
             raise RuntimeError("Operation task changed during the run")
@@ -72,6 +112,10 @@ if mode == "select-task":
     sys.exit()
 if mode == "finish-task":
     finish_task(Path(sys.argv[2]), Path(sys.argv[3]))
+    sys.exit()
+if mode == "retry-task":
+    task = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    update_task(task, task["state"], task["checkpoint"])
     sys.exit()
 
 company = Path("workspace/company.md")

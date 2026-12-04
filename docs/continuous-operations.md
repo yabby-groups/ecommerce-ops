@@ -16,13 +16,15 @@ systemctl list-timers 'ecommerce-operations-*'
 journalctl -u 'ecommerce-operations@*'
 ```
 
-Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单元。安装与定时启用分别执行。每日默认 09:00，周复盘默认周一 10:00，按主机时区执行。调整时间可用 systemd timer drop-in 先清空再指定 `OnCalendar`。磁盘上的系统单元和 `Persistent=true` 支持重启后恢复及补跑，复验以目标主机为准。停用用 `sudo systemctl disable --now` 加对应 timer 名称。
+Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单元。安装与定时启用分别执行。daily 入口每小时检查一次，每次领取一条到期任务，原有简报和输入清单仍按日去重。周复盘默认周一 10:00，按主机时区执行。调整时间可用 systemd timer drop-in 先清空再指定 `OnCalendar`。磁盘上的系统单元和 `Persistent=true` 支持重启后恢复及补跑，复验以目标主机为准。停用用 `sudo systemctl disable --now` 加对应 timer 名称。
 
 创建 `.runtime/operations/paused` 暂停新轮次，在途轮次自然完成。删除该文件恢复已有排程。暂停期间跳过的轮次可使用按需入口补做。必要时运行 `bash deploy/ubuntu/operations-cycle.sh on-demand`。所有入口共享一把锁。每轮最多 10 分钟。systemd 对失败或入口忙碌每隔 5 分钟重试，一小时内最多启动三次。非交互式服务使用运营用户的 Bash 启动环境和既有供应商认证。
 
-入口优先从 SQLite 选择一条到期的 L0/L1 任务。旧队列管理的任务继续归旧队列。日、周和按需入口共享任务状态及运行锁。完成回执将任务更新为 `completed`。续做时返回 CONTINUE，第二行单独写 YYYY-MM-DD，SQLite 保存到期日和回执路径。等待人工时返回 WAITING_FOR_HUMAN，任务退出自动选择，其他任务继续可选。人工完成所需步骤后，使用 `python -m ecommerce_ops task resume TASK_ID` 释放该任务，下一轮从原回执续做。模型异常或 BLOCKED 保留诊断并由现有 systemd 策略重试。
+入口优先从 SQLite 选择一条到期的 L0/L1 任务。旧队列管理的任务继续归旧队列。日、周和按需入口共享任务状态及运行锁。续做时返回 CONTINUE，第二行单独写 YYYY-MM-DD，SQLite 保存到期日和回执路径。等待人工时返回 WAITING_FOR_HUMAN，任务退出自动选择，其他任务继续可选。人工完成所需步骤后，使用 `python -m ecommerce_ops task resume TASK_ID` 释放该任务，下一轮从原回执续做。模型或回执失败时保留原检查点并更新排序时间，下一轮优先处理更早的到期任务。
 
-Codex 使用 workspace-write 沙盒，从本轮的 `.runtime/operations/<轮次>/artifacts/` 启动并在其中保存业务文件。Shell 网络访问关闭，项目 Chrome MCP 停用。最终回执仍由 CLI 写入 `.runtime/operations/<轮次>/result.md`，回执须列出成果路径和证据。SQLite 状态由入口根据已选择的任务与回执写回。
+Codex 使用 workspace-write 沙盒，从本轮的 `.runtime/operations/<轮次>/artifacts/` 启动并在其中保存业务文件。Shell 网络访问关闭，项目 Chrome MCP 停用。任务动作以 `public-research ` 开头时才启用 Codex 原生实时网页搜索。使用此入口前需在目标运行环境核对供应商支持及运行时工具范围。
+
+SQLite 回执在状态行及可选日期后附一份 JSON 对象。任务 ID 通过 `task_id` 核对。完成回执还需填写 `result`、`evidence` 和 `artifacts`。成果路径以本轮 artifacts 目录为起点。入口支持非空 UTF-8 Markdown、文本、可解析 JSON 和含数据行的 CSV。任务动作以 `verify-only ` 开头时，可凭具体观察和依据提交空成果数组。Codex 对照任务检查内容和来源，入口检查字段、目录和格式。SQLite 只在任务仍匹配原快照时写回。
 
 当没有到期 SQLite 任务，入口按原有简报和公司、跟进或周指标清单执行。简报检查点仍按入口和简报摘要保存。到期后引用上次回执，WAITING_FOR_HUMAN 等待输入变化。保留简报直至完成。按需入口需要再次触发。
 
