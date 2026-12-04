@@ -49,3 +49,50 @@ class OperationsInputsTest(unittest.TestCase):
         self.assertIn("open-followup", result)
         for excluded in ("future-task", "browser-task", "external-write", "closed-followup"):
             self.assertNotIn(excluded, result)
+
+    def test_lifecycle_is_scoped_to_the_selected_task(self):
+        db_path = self.root / ".runtime/database/operations.sqlite3"
+        db_path.parent.mkdir(parents=True)
+        with closing(sqlite3.connect(db_path)) as db, db:
+            db.executescript("""
+                CREATE TABLE operation_tasks
+                    (id, updated, state, level, store_id, target, action, impact, checkpoint);
+                INSERT INTO operation_tasks VALUES
+                    ('A','1','ready',0,'test','A','draft','low',''),
+                    ('B','2','pending',1,'test','B','draft','low',''),
+                    ('C','3','pending',1,'test','C','draft','low',''),
+                    ('external','0','ready',2,'test','D','publish','high','');
+            """)
+        selection = self.root / "task.json"
+        result = self.root / "result.md"
+
+        def select(expected):
+            selection.unlink(missing_ok=True)
+            subprocess.run([sys.executable, str(SCRIPT), "select-task", selection],
+                           cwd=self.root, check=True)
+            if expected:
+                import json
+                self.assertEqual(json.loads(selection.read_text())["id"], expected)
+            else:
+                self.assertFalse(selection.exists())
+
+        def finish(receipt):
+            result.write_text(receipt)
+            subprocess.run([sys.executable, str(SCRIPT), "finish-task", selection, result],
+                           cwd=self.root, check=True)
+
+        select("A")
+        finish("CONTINUE\n9999-01-01\n")
+        select("B")
+        finish("WAITING_FOR_HUMAN\n")
+        select("C")
+        finish("COMPLETE\n")
+        select(None)
+        with closing(sqlite3.connect(db_path)) as db, db:
+            self.assertEqual(
+                db.execute("SELECT id, state FROM operation_tasks ORDER BY id").fetchall(),
+                [("A", "in_progress"), ("B", "waiting_for_human"),
+                 ("C", "completed"), ("external", "ready")],
+            )
+            db.execute("UPDATE operation_tasks SET checkpoint=replace(checkpoint, '9999-01-01', '2000-01-01')")
+        select("A")

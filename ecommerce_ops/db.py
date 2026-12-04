@@ -55,11 +55,16 @@ def resume(task):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT * FROM operation_tasks WHERE id=?", (task,)).fetchone()
-        if not row or row["state"] in {"verified", "cancelled"}:
+        if not row or row["state"] in {"verified", "cancelled", "completed"}:
             raise ValueError("No resumable task")
         if row["state"] == "reconcile":
             return dict(row)
         moment = now()
+        if row["state"] == "waiting_for_human" and row["level"] <= 1:
+            db.execute("UPDATE operation_tasks SET state='in_progress', updated=? WHERE id=?", (moment, task))
+            db.execute("INSERT INTO operation_events(task_id, occurred, event, evidence) VALUES (?, ?, ?, ?)",
+                       (task, moment, "resume", "Operator released the background task after human review"))
+            return dict(row) | {"state": "in_progress", "updated": moment}
         db.execute("UPDATE operation_tasks SET state='reconcile', updated=? WHERE id=?", (moment, task))
         db.execute("INSERT INTO operation_events(task_id, occurred, event, evidence) VALUES (?, ?, ?, ?)",
                    (task, moment, "resume", "Read current platform state before further action"))

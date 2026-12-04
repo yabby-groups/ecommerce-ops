@@ -20,7 +20,11 @@ Ubuntu 安装时也可以用 `setup.sh --apply --install-operations` 安装单�
 
 创建 `.runtime/operations/paused` 暂停新轮次，在途轮次自然完成。删除该文件恢复已有排程。暂停期间跳过的轮次可使用按需入口补做。必要时运行 `bash deploy/ubuntu/operations-cycle.sh on-demand`。所有入口共享一把锁。每轮最多 10 分钟。systemd 对失败或入口忙碌每隔 5 分钟重试，一小时内最多启动三次。非交互式服务使用运营用户的 Bash 启动环境和既有供应商认证。
 
-Codex 以只读沙盒处理输入清单和相关证据。CLI 将最终回执写入运行目录。成功回执保存为 `.runtime/operations/<轮次>/result.md`。需要续做时用 CONTINUE，第二行单独写 YYYY-MM-DD，接着记录同一任务 ID、已完成事项、证据和下一步。相同入口及简报到期时自动读取该回执。保留简报直至完成。同一入口与简报的未来检查点到期前暂缓该轮次。按需入口由再次触发进行续做。WAITING_FOR_HUMAN 保存具体待办，等待输入清单更新后读取前次回执继续。编辑简报会产生新的简报标识。BLOCKED 回执留作故障诊断并允许重试。正式 SQLite 更新通过既有业务 CLI 在交互路径执行。后台允许本地分析和通过回执积累草稿。商业外部动作继续走既有授权流程。
+入口优先从 SQLite 选择一条到期的 L0/L1 任务。旧队列管理的任务继续归旧队列。日、周和按需入口共享任务状态及运行锁。完成回执将任务更新为 `completed`。续做时返回 CONTINUE，第二行单独写 YYYY-MM-DD，SQLite 保存到期日和回执路径。等待人工时返回 WAITING_FOR_HUMAN，任务退出自动选择，其他任务继续可选。人工完成所需步骤后，使用 `python -m ecommerce_ops task resume TASK_ID` 释放该任务，下一轮从原回执续做。模型异常或 BLOCKED 保留诊断并由现有 systemd 策略重试。
+
+Codex 使用 workspace-write 沙盒，从本轮的 `.runtime/operations/<轮次>/artifacts/` 启动并在其中保存业务文件。Shell 网络访问关闭，项目 Chrome MCP 停用。最终回执仍由 CLI 写入 `.runtime/operations/<轮次>/result.md`，回执须列出成果路径和证据。SQLite 状态由入口根据已选择的任务与回执写回。
+
+当没有到期 SQLite 任务，入口按原有简报和公司、跟进或周指标清单执行。简报检查点仍按入口和简报摘要保存。到期后引用上次回执，WAITING_FOR_HUMAN 等待输入变化。保留简报直至完成。按需入口需要再次触发。
 
 ## Ubuntu 一次人工验收
 
