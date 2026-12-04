@@ -10,4 +10,4 @@
 | [用户操作手册](../guide/index.md) | 34–43 | 首次任务、签收、审批和工作接续 |
 | [安装与技术手册](../deployment/index.md) | 44–56 | 部署、配置、运维与验收 |
 
-[能力与证据](verification.md) · [文档维护与交付](maintenance.md)
+[能力与证据](verification.md)

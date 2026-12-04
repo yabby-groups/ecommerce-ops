@@ -16,8 +16,8 @@ V2 从已核对的远端 main 提交 `e88f308` 开始。V1 的源码核对基线
 
 ## 关键回执摘要
 
-- **12-03 真实账号只读**。Ubuntu 使用共享 CDP 和只读动作策略，已核对小红书创作后台账号及区间数据，亦已读闲鱼卖家工作台店铺身份和数据总览。商品明细、发布、发货和重启持久化均无本轮证据。账号标识与经营指标保留在本地业务记录。 [小红书创作平台](https://creator.xiaohongshu.com/) · [闲鱼卖家工作台](https://seller.goofish.com/) · [浏览器试点](../mature-browser-pilot.md)
-- **12-03 Ubuntu 系统服务**。主机记录包括真实定时模型短文本及独立正式路径按需回执。定时开机补跑、真人 GNOME 启动和冷下载仍待验。 [持续运营记录](../continuous-operations.md) · [交付验收](../product-delivery.md)
+- **12-03 真实账号只读**。Ubuntu 使用共享 CDP 和只读动作策略，已核对小红书创作后台账号及区间数据，亦已读闲鱼卖家工作台店铺身份和数据总览。商品明细、发布、发货和重启持久化均无本轮证据。账号标识与经营指标保留在本地业务记录。 [小红书创作平台](https://creator.xiaohongshu.com/) · [闲鱼卖家工作台](https://seller.goofish.com/)
+- **12-03 Ubuntu 系统服务**。主机记录包括真实定时模型短文本及独立正式路径按需回执。定时开机补跑、真人 GNOME 启动和冷下载仍待验。
 - **12-04 SQLite 公开任务**。保留的本地验收包记录 PUBLIC-01、PUBLIC-02 为完成，再次触发返回 `IDLE on-demand manual no_actionable_inputs`。第一条是英国 USB-C 功率计，第二条是英国 USB-C 充电器。第二条复用了精确型号和功率参数核对，保留插头或价格未知项。此记录证明有限范围内的按需产出与复用，独立业务采购验收、后续 timer 和跨天结果仍待验证。
 - **12-04 后台复测与供应商**。较早复测记录了 Huabot Responses API 单模型固定短句成功，macOS 原生 CLI 烟测因认证刷新与运行初始化失败。接口回执覆盖固定短句，模型价格、业务任务耗时及成功率无可比口径。 [验证变更记录](https://github.com/yabby-groups/ecommerce-ops/pull/1)
 

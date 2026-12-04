@@ -36,3 +36,5 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory .runtime/docs/site
 | GitHub Pages 或已有静态托管 | 适合用固定网址阅读和搜索。发布前确认可访问范围、账号权限和更新方式 |
 
 当前工作流生成静态网站和 PDF 下载包。公开发布与托管配置由所有者决定。
+
+公网发布、DNS 验收及恢复见[官网维护](website.md)。

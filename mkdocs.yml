@@ -1,14 +1,18 @@
-site_name: 从 AI Agent 到企业数字员工
-site_description: Ecommerce Ops 产品与实践指南
+site_name: Ecommerce Ops
+site_description: 面向电商和外贸企业的数字员工、数字团队与产品文档中心。
+site_url: https://ecommerce.codex-venture.com/
 site_dir: .runtime/docs/site
 theme:
   name: material
   language: zh
+  custom_dir: tools/docs/overrides
+  favicon: assets/favicon.svg
   font: false
   palette:
     primary: custom
     accent: teal
   features:
+    - navigation.tabs
     - navigation.footer
     - navigation.top
     - search.highlight
@@ -41,33 +45,26 @@ extra_javascript:
   - path: assets/diagrams.mjs
     type: module
 nav:
-  - 指南首页: index.md
-  - 认识产品:
+  - 产品:
+      - 首页: index.md
       - 三分钟快速认识: product/quick-start.md
-      - 十五分钟产品介绍: product/whitepaper.md
-      - 业务场景: product/scenarios.md
-      - 长期积累: product/learning.md
-      - 完整章节索引: reference/chapters.md
-  - 一 · 产品理念: principles/index.md
-  - 二 · 核心原理与架构: architecture/index.md
-  - 三 · 工作流与自主运营: workflows/index.md
-  - 四 · 模式比较与企业价值: product/value.md
-  - 五 · 实际业务案例: cases/index.md
-  - 业务成果展示: cases/outcomes.md
-  - 六 · 用户操作手册: guide/index.md
-  - 七 · 安装与技术手册: deployment/index.md
-  - 技术参考与历史证据:
-      - 能力验收: reference/verification.md
-      - 自然语言操作验收: reference/natural-language-acceptance.md
-      - 自然语言任务执行参考: reference/codex-operations.md
-      - 文档维护: reference/maintenance.md
-      - 文档验收: reference/documentation-review.md
-      - 企业接入验收: product-delivery.md
-      - 持续运营参考: continuous-operations.md
-      - 全渠道业务运营: business-operations.md
-      - 浏览器资料迁移: browser-migration.md
-      - Ubuntu 部署: ubuntu-deployment.md
-      - 历史业务实证: business-evidence-v1.md
-      - 历史收敛审计: production-v1-convergence.md
+      - 产品介绍: product/whitepaper.md
+      - 产品原理: principles/index.md
+      - 架构与岗位: architecture/index.md
+      - 企业价值: product/value.md
+      - 经验积累: product/learning.md
+      - 应用场景: product/scenarios.md
+  - 案例:
+      - 公开业务案例: cases/index.md
+      - 实际成果: cases/outcomes.md
+      - 样本与审核: cases/evidence.md
+  - 用户教程: guide/index.md
+  - 完整文档:
+      - 56 章索引: reference/chapters.md
+      - 工作流与持续运营: workflows/index.md
+      - 授权维护技术手册: deployment/index.md
+      - 官网维护: reference/website.md
+  - 下载: downloads/index.md
+  - 能力与透明度: reference/verification.md
 hooks:
   - tools/docs/mkdocs_hook.py

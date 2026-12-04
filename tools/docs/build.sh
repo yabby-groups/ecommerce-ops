@@ -12,3 +12,4 @@ npm ci --prefix tools/docs
 .runtime/docs-venv/bin/mkdocs build --strict
 node tools/docs/export.mjs
 .runtime/docs-venv/bin/python tools/docs/check.py
+.runtime/docs-venv/bin/python tools/docs/check_public.py

@@ -1,6 +1,6 @@
 # 英国台灯零售样本与运营草稿
 
-2026-12-03 选取英国市场的桌面工作灯，对照居家办公、学习和小桌面场景。IKEA 三款来自本分支 agent-browser 公开页面调研。B&Q 三款从公开搜索页发现，逐一读取商品详情页的 Product/Offer 数据确认挂牌价。Argos 与 Dunelm 未取得可用详情。调查覆盖两家站点的六个选定 SKU，同一 SKU 的不同配送报价只计一次。未核对送达邮编、实际结算价、销量、流量和库存。 [IKEA 调研底稿](ikea-uk-desk-lamp-review.md) · [B&Q 搜索](https://www.diy.com/search?term=desk%20lamp)
+2026-12-03 选取英国市场的桌面工作灯，对照居家办公、学习和小桌面场景。IKEA 三款来自本分支 agent-browser 公开页面调研。B&Q 三款从公开搜索页发现，逐一读取商品详情页的 Product/Offer 数据确认挂牌价。Argos 与 Dunelm 未取得可用详情。调查覆盖两家站点的六个选定 SKU，同一 SKU 的不同配送报价只计一次。未核对送达邮编、实际结算价、销量、流量和库存。  · [B&Q 搜索](https://www.diy.com/search?term=desk%20lamp)
 
 | 站点及商品 | 挂牌价 | 卖点与目标场景 | 来源 |
 | --- | ---: | --- | --- |

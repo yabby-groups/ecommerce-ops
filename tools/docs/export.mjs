@@ -6,7 +6,9 @@ import puppeteer from "puppeteer-core";
 
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const dirty = Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim());
-const version = { edition: "2.0", commit, dirty };
+const updated = execFileSync("git", ["show", "-s", "--format=%cs", "HEAD"], { encoding: "utf8" }).trim();
+const publicOrigin = "https://ecommerce.codex-venture.com";
+const version = { edition: "2.1", updated, commit, dirty };
 const sources = JSON.parse(await readFile(".runtime/docs/sources.json", "utf8"));
 const site = resolve(".runtime/docs/site");
 const types = {
@@ -82,7 +84,7 @@ try {
     for (const [index, path] of edition.paths.entries()) {
       await source.goto(origin + "/" + path, { waitUntil: "networkidle0" });
       await source.waitForFunction(() => document.documentElement.dataset.diagramsReady === "true", { polling: 100 });
-      const fragment = await source.evaluate((index, paths, sources, commit) => {
+      const fragment = await source.evaluate((index, paths, publicOrigin) => {
         const article = document.querySelector(".md-content__inner").cloneNode(true);
         article.querySelectorAll(".headerlink, .md-clipboard").forEach((node) => node.remove());
         for (const node of article.querySelectorAll("[id]")) node.id = `p${index}-${node.id}`;
@@ -102,13 +104,9 @@ try {
           const target = paths.indexOf(url.pathname.slice(1));
           if (target >= 0) {
             link.setAttribute("href", url.hash ? `#p${target}-${decodeURIComponent(url.hash.slice(1))}` : `#section-${target}`);
-          } else if (url.pathname.startsWith("/downloads/")) {
-            link.hidden = true;
+
           } else {
-            const source = sources[url.pathname.slice(1)];
-            if (!source) throw new Error("Missing source mapping for " + url.pathname);
-            link.href = "https://github.com/yabby-groups/ecommerce-ops/blob/" +
-              commit + "/docs/" + source + url.hash;
+            link.href = publicOrigin + url.pathname + url.search + url.hash;
           }
         }
         for (const image of article.querySelectorAll("img[src]")) {
@@ -120,7 +118,7 @@ try {
         const failedDiagrams = [...article.querySelectorAll(".mermaid")].filter((item) =>
           !item.querySelector("svg") || item.querySelector(".error-icon")).length;
         return { html: article.innerHTML, headings, failedDiagrams };
-      }, index, edition.paths, sources, commit);
+      }, index, edition.paths, publicOrigin);
       if (fragment.failedDiagrams) throw new Error(`Invalid Mermaid in ${path}`);
       sections.push(fragment);
     }

@@ -47,7 +47,4 @@ flowchart TD
 
 ## 下载与版本 { #downloads }
 
-- <a href="../../downloads/whitepaper.pdf">下载产品白皮书 PDF</a>
-- <a href="../../downloads/user-manual.pdf">下载用户操作手册 PDF</a>
-- <a href="../../downloads/version.json">查看文档版本与源码提交</a>
-- [查找版本化 CI 下载](../reference/maintenance.md)
+[下载中心](../downloads/index.md)
