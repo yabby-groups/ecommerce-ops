@@ -1,4 +1,5 @@
 from contextlib import closing
+import json
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -71,22 +72,41 @@ class OperationsInputsTest(unittest.TestCase):
             subprocess.run([sys.executable, str(SCRIPT), "select-task", selection],
                            cwd=self.root, check=True)
             if expected:
-                import json
                 self.assertEqual(json.loads(selection.read_text())["id"], expected)
             else:
                 self.assertFalse(selection.exists())
 
-        def finish(receipt):
+        def finish(receipt, accepted=True):
             result.write_text(receipt)
-            subprocess.run([sys.executable, str(SCRIPT), "finish-task", selection, result],
-                           cwd=self.root, check=True)
+            process = subprocess.run([sys.executable, str(SCRIPT), "finish-task", selection, result],
+                                     cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(process.returncode == 0, accepted, process.stderr)
 
         select("A")
-        finish("CONTINUE\n9999-01-01\n")
+        finish('CONTINUE\n9999-01-01\n{"task_id":"A"}')
         select("B")
-        finish("WAITING_FOR_HUMAN\n")
+        finish('WAITING_FOR_HUMAN\n{"task_id":"B"}')
         select("C")
-        finish("COMPLETE\n")
+        receipt = {"task_id": "C", "artifacts": ["sample.csv"],
+                   "result": "Total 12", "evidence": "Sum of the three observations: 3 + 4 + 5"}
+        finish("", accepted=False)
+        finish("COMPLETE\n", accepted=False)
+        finish("COMPLETE\n" + json.dumps(receipt | {"task_id": "B"}), accepted=False)
+        finish("COMPLETE\n" + json.dumps(receipt | {"artifacts": []}), accepted=False)
+        finish("COMPLETE\n" + json.dumps(receipt | {"artifacts": ["../task.json"]}), accepted=False)
+        finish("COMPLETE\n" + json.dumps(receipt), accepted=False)
+        artifacts = self.root / "artifacts"
+        artifacts.mkdir()
+        (artifacts / "sample.csv").write_text("amount\n")
+        finish("COMPLETE\n" + json.dumps(receipt), accepted=False)
+        (artifacts / "sample.csv").write_text("amount\n3\n4\n5\n")
+        finish("COMPLETE\n" + json.dumps(receipt | {"evidence": ""}), accepted=False)
+        with closing(sqlite3.connect(db_path)) as db, db:
+            self.assertEqual(db.execute("SELECT state FROM operation_tasks WHERE id='C'").fetchone()[0], "pending")
+            db.execute("UPDATE operation_tasks SET target='revised' WHERE id='C'")
+        finish("COMPLETE\n" + json.dumps(receipt), accepted=False)
+        select("C")
+        finish("COMPLETE\n" + json.dumps(receipt))
         select(None)
         with closing(sqlite3.connect(db_path)) as db, db:
             self.assertEqual(
@@ -96,3 +116,13 @@ class OperationsInputsTest(unittest.TestCase):
             )
             db.execute("UPDATE operation_tasks SET checkpoint=replace(checkpoint, '9999-01-01', '2000-01-01')")
         select("A")
+        with closing(sqlite3.connect(db_path)) as db, db:
+            db.execute("UPDATE operation_tasks SET action='verify-only calculate total' WHERE id='A'")
+            db.execute("UPDATE operation_tasks SET state='ready' WHERE id='B'")
+        select("A")
+        subprocess.run([sys.executable, str(SCRIPT), "retry-task", selection], cwd=self.root, check=True)
+        select("B")
+        finish('WAITING_FOR_HUMAN\n{"task_id":"B"}')
+        select("A")
+        finish("COMPLETE\n" + json.dumps(receipt | {"task_id": "A", "artifacts": []}))
+        select(None)
