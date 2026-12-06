@@ -1,0 +1,17 @@
+[browser]
+profile = "default"
+max_agent_windows = 1
+max_resident_tabs = 6
+roles = [
+  "xianyu-search",
+  "xianyu-listings",
+  "xianyu-service-orders",
+  "1688-search",
+  "1688-offer",
+  "1688-purchases",
+]
+
+[candidate]
+minutes = 20
+page_visits = 6
+suppliers = 2
