@@ -1,16 +1,30 @@
 # macOS 闲鱼 × 1688 监督运营
 
-从验证分支仓库根目录打开 Codex 终端。开始或执行一次时，让当前 Codex 会话读取 `MISSION.md`、适用 Skills 和 `workspace/pilot-xianyu-1688/` 中最新的报告，从待办继续一个前台轮次。用户发出暂停指令后，等待当次浏览器调用结束再接管。办理完成后交还标签页，Agent 重新核对 URL、账号和目标状态。停止时结束前台轮次，保留报告和数据库，Chrome 可继续由用户操作。当前使用单一前台操作者，无后台周期触发。无有效任务时记录 IDLE。
+从验证分支仓库根目录打开 Codex 终端。开始或执行一次时，让当前 Codex 会话读取 `MISSION.md`、适用 Skills 和 `workspace/pilot-xianyu-1688/` 中最新的报告，从待办继续一个前台轮次。用户发出暂停指令后，等待当次浏览器调用结束再接管。办理完成后交还标签页，Agent 重新核对 URL、账号和目标状态。停止时结束前台轮次，保留报告和数据库，Chrome 可继续由用户操作。当前使用单一前台操作者，无自动周期触发。无有效任务时记录 IDLE。
 
 浏览器原生入口如下。
 
 ```sh
 .venv/bin/python -m ecommerce_ops browser start
 .venv/bin/python -m ecommerce_ops browser status
+.venv/bin/python -m ecommerce_ops browser hide
+.venv/bin/python -m ecommerce_ops browser show
 .venv/bin/python -m ecommerce_ops browser pause
+.venv/bin/python -m ecommerce_ops browser takeover
 .venv/bin/python -m ecommerce_ops browser resume
 .venv/bin/python -m ecommerce_ops browser stop
 ```
+
+macOS 从当前登录的图形会话运行。默认启动独立 Profile 的图形 Chrome 并隐藏该进程的窗口。show 显示并激活同一个 Chrome。pause 等待浏览器锁释放，保留窗口状态。takeover 暂停后显示窗口。resume 后重新核对在线 target、账户及页面快照。stop 正常关闭运营 Chrome，保留 Profile。
+
+试点业务命令经同一个浏览器锁串行执行。人工接管期间此入口拒绝页面调用。切换 target 或恢复后先取新快照。旧的直连 CDP 会话不受入口约束，试点操作者统一使用以下入口。Visible 模式下用户需要编辑页面时先接管。
+
+```sh
+.venv/bin/python -m ecommerce_ops browser agent --session pilot-background-supply -- tab --json
+.venv/bin/python -m ecommerce_ops browser agent --session pilot-background-supply -- snapshot -i
+```
+
+优先在已绑定的任务页内导航。实测 1688 首页回车提交会另开结果页。创建或切换页签及站点另开页面可能唤起 Chrome，需要时在 Visible 模式准备角色页，随后隐藏进行同页操作。公开搜索结果 URL 可在既有任务页内打开。若重新绑定期间出现 `tab_gone`，用实时清单核对归属并重新绑定，避免复用旧 ID。完成后仅释放已核对归属、无未保存数据的临时页。
 
 ## 共享 Chrome 页面生命周期
 
@@ -25,7 +39,7 @@ npm exec --cache "$PWD/.runtime/cache/pilot-npm" --yes --package agent-browser@0
 1. **获取**。先执行 browser status 并核对暂停标志。通过 CDP 页面清单和 agent-browser `tab --json` 确认实时 target ID。查阅试点本地页面台账中的角色、窗口、归属、占用任务和保护状态。按平台商品 ID 去重，追踪参数不同仍是同一商品。优先用仍有效的已保存证据，再用已打开的安全页面。同角色搜索和详情用现有 Agent 页签导航。用户所有或归属未知的页面仅在明确交接后操作，保留其所有权。
 2. **执行**。在已确认的窗口内按需创建缺失角色。创建前记下现有目标集合，创建后立即记录返回的 target ID、窗口、任务及 URL。打开将另起页的链接时优先取公开 href 在已有角色页导航。额外页签或窗口记录任务依据、目标 ID 和释放时机。重连后比对 target ID 和打开的页面。旧 Session 记录只用于追溯，不能代替当前回读。
 3. **持久化**。保存业务字段、来源、时间、决策及下一步，再释放占用。台账记录 create、reuse、release、close 或 hold 的时间、目标和证据。常驻页释放后归还角色。临时页完成后先复核实时 ID、当前 URL 和保护状态，用精确 tab ID 关闭并回读清单。用户、归属不明、登录、支付、编辑和未保存页面保留。关闭最后一页会影响窗口时保留该角色。通过正常标签页操作管理资源。
-4. **中断与恢复**。失败、取消、暂停和退出前写检查点并按相同规则释放可释放页面。暂停时先停止发起直连 CDP 操作并等待在途调用结束，再标记 browser pause。人工接管期间冻结该窗口的操作和清理。异常退出后从台账与实时清单对账，核对是否已有平台写入，再清理确认安全的遗留页。用户交还后执行 browser resume，重取目标 URL、账号、页面快照和占用状态后继续。项目暂停标志对直连 agent-browser 依靠前台操作者执行，所有操作者共用该约定及台账。
+4. **中断与恢复**。失败、取消、暂停和退出前写检查点并按相同规则释放可释放页面。暂停时执行 browser pause，等待持锁命令完成。人工接管期间冻结该窗口的操作和清理。异常退出后从台账与实时清单对账，核对是否已有平台写入，再清理确认安全的遗留页。用户交还后执行 browser resume，重取目标 URL、账号、页面快照和占用状态后继续。所有试点 Agent 共用该入口及台账。
 
 ## 单商品闭环
 

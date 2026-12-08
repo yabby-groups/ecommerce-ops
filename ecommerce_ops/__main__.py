@@ -106,7 +106,9 @@ def main():
 
             result = browser_backup.transfer(args.profile, getattr(args, "snapshot", None))
         elif args.action in {"pause", "resume"}:
-            browser.handoff(args.profile, args.action == "pause")
+            result = browser.handoff(args.profile, args.action == "pause")
+        elif args.action == "agent":
+            browser.agent(args.profile, args.session, args.page_command)
         elif args.action == "restart":
             browser.stop(args.profile)
             result = browser.start(args.profile)

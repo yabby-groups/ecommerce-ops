@@ -336,12 +336,19 @@ def login_check(args):
 
 def configure(command):
     actions = command.add_subparsers(dest="action", required=True)
-    for name in ("start", "status", "pause", "resume", "stop", "restart", "connect", "doctor", "backup", "restore"):
+    for name in ("start", "status", "hide", "show", "pause", "takeover", "resume", "stop",
+                 "restart", "connect", "doctor", "backup", "restore"):
         action = actions.add_parser(name)
         action.add_argument("--profile", default="default")
         if name == "restore":
             action.add_argument("snapshot")
             action.add_argument("--confirm", required=True, choices=["replace-profile"])
+    agent = actions.add_parser("agent")
+    agent.add_argument("--profile", default="default")
+    agent.add_argument("--session", required=True)
+    from argparse import REMAINDER
+
+    agent.add_argument("page_command", nargs=REMAINDER)
     actions.add_parser("discover").add_argument("--profiles", action="store_true")
     login = actions.add_parser("login-check")
     login.add_argument("--profile", default="default")
