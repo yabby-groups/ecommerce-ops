@@ -3,6 +3,8 @@ name: marketing-ops
 description: 评估或准备店铺促销。
 ---
 
+针对闲鱼自然流量、转化和实验，按[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)使用 analytics、cro 或 ab-testing 的适用段落。
+
 **适用与输入** 活动规则、SKU、成本、库存及日期。
 
 **执行** 列出基线、参与范围和价格叠加，检查库存与交期。记录活动前后同口径指标。

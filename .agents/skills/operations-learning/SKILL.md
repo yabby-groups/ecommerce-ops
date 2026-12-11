@@ -3,6 +3,8 @@ name: operations-learning
 description: 沉淀经验证的运营经验。
 ---
 
+闲鱼销售实验按[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)关联实际 Skill、商品、数据窗和后续证据。外部方法、项目适配、假设和有证据的经验各保留原状态。
+
 **适用与输入** 任务、证据、结果和适用边界。
 
 **执行** 区分观察、假设和验证。写明前置条件和复核日期。脱敏后将通用经验归入 knowledge，具体证据留本地。

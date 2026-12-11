@@ -3,6 +3,8 @@ name: customer-service
 description: 分流消息及准备或发送回复。
 ---
 
+闲鱼站内咨询与异议按[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)调用 sales-enablement 和闲鱼成交方法，结合实际买家问题和当前 SKU 证据。
+
 **适用与输入** 线程 ID、问题、政策和授权。
 
 **执行** 核对订单和平台政策，草拟回应，避免承诺无权限的退款。授权后发送并读回消息。

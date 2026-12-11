@@ -3,6 +3,8 @@ name: advertising-ops
 description: 读广告数据并判断投产。
 ---
 
+若任务只改善闲鱼首图的自然流量表现，只取 [闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)中的 ad-creative 静态构思方法。
+
 **适用与输入** 花费、归因销售、币种和归因窗。
 
 **执行** 同归因窗计算 ROAS 和 CPA，区分点击与成交。列出预算调整草案和验证窗口。

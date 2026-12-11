@@ -3,6 +3,8 @@ name: store-analytics
 description: 汇总店铺经营数据。
 ---
 
+闲鱼经营漏斗按[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)应用 analytics 的指标命名及分母核对，使用官方报表与本地记录。
+
 **适用与输入** 店铺、报表周期、时区及渠道口径。
 
 **执行** 对齐数据窗口与币种，记录销售、退款、流量、转化分子分母和来源。排查数据断点。

@@ -3,6 +3,8 @@ name: product-content
 description: 撰写商品标题、详情和 FAQ 草稿。
 ---
 
+闲鱼搜索标题、详情、首图或购买疑虑优化，按[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)选择 copywriting、copy-editing、cro、marketing-psychology 或 ad-creative 的适用方法。
+
 **适用与输入** 规格、证据、品牌语气和渠道字段。
 
 **执行** 建立卖点到事实的对应关系，按平台长度和禁限词规则出稿。剔除无法验证的功效和保证。

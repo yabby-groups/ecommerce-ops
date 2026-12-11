@@ -3,6 +3,8 @@ name: competitor-analysis
 description: 对比竞品售价、配置和服务。
 ---
 
+创客君哥等闲鱼业务做竞品、价格带或公开获客分析时，读取[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)中竞品一行，按任务选用 competitors 或 reverse-engineer-marketing 的公开证据方法。
+
 **适用与输入** 可比商品、变体、地区。
 
 **执行** 采集可购买变体、运费、促销资格、售后和采集时间。拆开展示价、到手价与条件价。

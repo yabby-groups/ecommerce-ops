@@ -3,6 +3,8 @@ name: market-research
 description: 评估类目、需求和趋势。
 ---
 
+按购买任务、搜索线索和站内证据推导需求时，读取[闲鱼销售方法](../../../knowledge/xianyu-sales-methods.md)中需求研究一行，再加载 customer-research、xianyu-demand-operator 和需要的商品定位方法。
+
 **适用与输入** 地区、类目、时间窗、渠道。
 
 **执行** 按同一时段记录公开搜索、类目排名和促销信号。区分搜量、榜单位置和销售代理指标。比较来源和样本偏差。
